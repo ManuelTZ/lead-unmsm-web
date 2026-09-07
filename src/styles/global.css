@@ -1,16 +1,16 @@
 :root {
   color-scheme: dark;
-  --ink-950: #08080b;
-  --ink-900: #111116;
-  --ink-850: #16161c;
-  --ink-800: #1b1b22;
-  --ink-700: #292933;
+  --ink-950: #07111f;
+  --ink-900: #0b1728;
+  --ink-850: #101f34;
+  --ink-800: #172940;
+  --ink-700: #2a405f;
   --rose-700: #a6164f;
   --rose-500: #e83e78;
   --rose-300: #f07da4;
   --rose-200: #f7b8cf;
   --white: #f7f7f8;
-  --muted: #a7a7b0;
+  --muted: #a7b7cb;
   --max: 1180px;
   --radius: 14px;
 }
@@ -25,7 +25,9 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--ink-950);
+  background-color: var(--ink-950);
+  background-image: radial-gradient(circle at 50% -15%, rgba(37, 74, 121, 0.2), transparent 34rem);
+  background-attachment: fixed;
   color: var(--white);
   font-family:
     Inter,

@@ -22,7 +22,7 @@ Primero datos locales detrás de `ContentRepository`; CMS en Fase 6.
 
 **Estado:** aceptado.
 
-Negro/carbón + rosa, sin gradientes dominantes. La identidad final se valida en Fase 7 con logos y material oficial.
+Azul noche/carbón azulado + rosa, sin gradientes dominantes. La identidad final se valida en Fase 7 con logos y material oficial. El footer reutiliza el isotipo local y dibuja sus iconos de navegación y redes como SVG accesibles, evitando una librería adicional y solicitudes externas. Su fondo ocupa todo el ancho y continúa el cierre de la página; el contenido no se presenta como una tarjeta flotante.
 
 ## ADR-005 — Toolchain reproducible en Windows y CI
 
@@ -76,7 +76,7 @@ La auditoría del build mostró HTML y CSS pequeños y ningún bundle JavaScript
 
 **Estado:** aceptado.
 
-Los valores del contador usan `role="timer"`, cuyo contenido se consulta bajo demanda y no interrumpe al lector de pantalla en cada actualización. Solo el mensaje de estado usa `role="status"` y `aria-atomic="true"` para anunciar una fecha inválida o el cierre de la convocatoria.
+Los valores del contador usan `role="timer"`, cuyo contenido se consulta bajo demanda y no interrumpe al lector de pantalla en cada actualización. Solo el mensaje de estado usa `role="status"` y `aria-atomic="true"` para anunciar una fecha inválida. Cuando la convocatoria está cerrada, Inicio omite por completo el contador, su etiqueta y cualquier mensaje de cierre.
 
 ## ADR-014 — El menú móvil expone y sincroniza su estado
 
@@ -128,7 +128,7 @@ Noticias usa el mismo widget datetime sin hora que Eventos y persiste publishedA
 
 **Estado:** aceptado.
 
-La portada permite elegir desde Decap entre ningún fondo, una imagen o un video local subido a `public/uploads`. El video usa una imagen de portada opcional, carga solo metadatos y no se reproduce cuando el usuario prefiere movimiento reducido. La animación decorativa usa una única esfera difuminada de gran tamaño que aparece y desaparece en tres zonas durante un ciclo de veinticuatro segundos. Cada cambio amplio de posición sucede cuando la luz está apagada y, mientras está visible, solo conserva una deriva mínima para producir una respiración lenta del fondo sin recorridos perceptibles ni saltos. También es administrable, no expone contenido semántico y respeta `prefers-reduced-motion`.
+La portada permite elegir desde Decap entre ningún fondo, una imagen o un video local subido a `public/uploads`. El video usa una imagen de portada opcional, carga solo metadatos y no se reproduce cuando el usuario prefiere movimiento reducido. La animación decorativa usa una única esfera difuminada de gran tamaño que aparece y desaparece en tres zonas durante un ciclo de veinticuatro segundos. Cada cambio amplio de posición sucede cuando la luz está apagada y, mientras está visible, solo conserva una deriva mínima para producir una respiración lenta del fondo sin recorridos perceptibles ni saltos. Una capa adicional genera 65 estrellas pequeñas y blancas con gradientes radiales, en dos profundidades y sin recursos externos. El campo estrellado incrementa su visibilidad un 5 %, titila con dos ritmos suaves y aplica un parallax limitado de hasta nueve píxeles al mover el puntero o desplazarse por la portada. Ambas capas son decorativas, no exponen contenido semántico y todo el movimiento se desactiva con `prefers-reduced-motion`.
 
 ## ADR-022 — Imágenes editoriales locales con texto alternativo
 
@@ -146,7 +146,7 @@ La navegación muestra un botón externo hacia LEAD Perú en escritorio y móvil
 
 **Estado:** aceptado.
 
-Solo Inicio termina con un formulario estático detectado por Netlify Forms, con campo trampa contra automatizaciones y página propia de confirmación. La entrega a `leadunmsm@gmail.com` se configura como notificación del formulario en Netlify, evitando un backend, credenciales o servicios adicionales dentro del repositorio.
+Inicio y Alianzas terminan con el mismo formulario estático detectado por Netlify Forms, con campo trampa contra automatizaciones y página propia de confirmación. En Alianzas, el CTA navega directamente a ese formulario en lugar de depender de una URL externa vacía. La entrega a `leadunmsm@gmail.com` se configura como notificación del formulario en Netlify, evitando un backend, credenciales o servicios adicionales dentro del repositorio.
 
 ## ADR-025 — Popups editoriales limitados y descartables por sesión
 
@@ -171,3 +171,9 @@ La navegación, la portada, el CMS, el sitemap y la ruta pública dejan de expon
 **Estado:** aceptado.
 
 Métricas y Prensa se retiran de Decap porque el equipo no observa una correspondencia confiable entre esas ediciones y la página Nosotros. Los datos locales permanecen desacoplados para no alterar la vista pública; podrán volver al panel cuando su flujo de edición tenga una prueba visible y estable. El formulario de contacto tampoco publica el correo destinatario: esa dirección vive únicamente en las notificaciones privadas de Netlify.
+
+## ADR-029 — El contenido público no expone notas internas
+
+**Estado:** aceptado.
+
+Los encabezados de Eventos, Noticias, Nosotros y Alianzas usan lenguaje institucional dirigido al visitante. Se retiran de Nosotros y Alianzas los bloques estáticos que describían objetivos de implementación, copy provisional o categorías sin contenido real; la página solo muestra información pública útil y colecciones que sí corresponden con una fuente editorial comprobable.

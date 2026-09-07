@@ -20,7 +20,9 @@ test('eventos representa la agenda configurada sin depender de que esté vacía'
 }) => {
   await page.goto('/eventos');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Eventos');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Aprende, conecta y transforma ideas en acción',
+  );
 
   if (events.length === 0) {
     await expect(page.getByText('Actualmente no hay eventos programados.')).toBeVisible();

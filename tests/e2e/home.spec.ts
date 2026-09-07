@@ -6,6 +6,11 @@ const configuredHomeSections = (
     sections: Array<{ sectionType: string; enabled: boolean }>;
   }
 ).sections.filter((section) => section.enabled);
+const applicationOpen = (
+  JSON.parse(readFileSync('src/content/site.json', 'utf8')) as {
+    application: { open: boolean };
+  }
+).application.open;
 
 test('home muestra navegación y CTA principal', async ({ page }) => {
   await page.goto('/');
@@ -13,8 +18,53 @@ test('home muestra navegación y CTA principal', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Explorar eventos' })).toBeVisible();
 });
 
-test('home muestra la animación decorativa configurada desde el CMS', async ({ page }) => {
+test('home muestra la animación decorativa configurada desde el CMS', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/');
+
+  const stars = page.locator('[data-lead-stars]');
+  await expect(stars).toBeVisible();
+  await expect(stars).toHaveAttribute('aria-hidden', 'true');
+  const starLayers = stars.locator('[data-star-layer]');
+  await expect(starLayers).toHaveCount(2);
+  await expect(starLayers.first()).toHaveCSS('background-image', /radial-gradient/);
+  const visibleStarCount = await starLayers.evaluateAll((layers) =>
+    layers.reduce(
+      (total, layer) =>
+        total + (getComputedStyle(layer).backgroundImage.match(/radial-gradient/g)?.length ?? 0),
+      0,
+    ),
+  );
+  expect(visibleStarCount).toBeGreaterThanOrEqual(64);
+  await expect(stars).toHaveCSS('opacity', isMobile ? '0.609' : '0.756');
+
+  const farStars = stars.locator('[data-star-layer="far"]');
+  const nearStars = stars.locator('[data-star-layer="near"]');
+  await expect(farStars).toHaveCSS('animation-name', 'star-twinkle-far');
+  await expect(nearStars).toHaveCSS('animation-name', 'star-twinkle-near');
+
+  const hero = page.locator('.hero');
+  const heroBox = await hero.boundingBox();
+  expect(heroBox).not.toBeNull();
+  await page.mouse.move(heroBox!.x + heroBox!.width * 0.8, heroBox!.y + heroBox!.height * 0.45);
+  await expect
+    .poll(() =>
+      stars.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--stars-near-x').trim(),
+      ),
+    )
+    .not.toBe('0px');
+
+  await page.evaluate(() => window.scrollTo(0, 360));
+  await expect
+    .poll(() =>
+      stars.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--stars-near-scroll').trim(),
+      ),
+    )
+    .not.toBe('0px');
 
   const animation = page.locator('[data-lead-animation]');
   await expect(animation).toBeVisible();
@@ -25,6 +75,39 @@ test('home muestra la animación decorativa configurada desde el CMS', async ({ 
   await expect(glow).toHaveCSS('animation-duration', '24s');
   await expect(animation.locator('[data-lead-spiral]')).toHaveCount(0);
   await expect(animation.locator('svg')).toHaveCount(0);
+});
+
+test('el fondo estrellado respeta la preferencia de movimiento reducido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const stars = page.locator('[data-lead-stars]');
+  const layers = stars.locator('[data-star-layer]');
+  await expect(layers).toHaveCount(2);
+  await expect(layers.first()).toHaveCSS('animation-name', 'none');
+  await expect(layers.last()).toHaveCSS('animation-name', 'none');
+  await expect(layers.first()).toHaveCSS('transform', 'none');
+  await expect(layers.last()).toHaveCSS('transform', 'none');
+
+  const heroBox = await page.locator('.hero').boundingBox();
+  expect(heroBox).not.toBeNull();
+  await page.mouse.move(heroBox!.x + heroBox!.width * 0.8, heroBox!.y + heroBox!.height * 0.4);
+  await page.evaluate(() => window.scrollTo(0, 360));
+
+  await expect
+    .poll(() =>
+      stars.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--stars-near-x').trim(),
+      ),
+    )
+    .toBe('0px');
+  await expect
+    .poll(() =>
+      stars.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue('--stars-near-scroll').trim(),
+      ),
+    )
+    .toBe('0px');
 });
 
 test('home respeta el orden de las secciones activadas desde el CMS', async ({ page }) => {
@@ -152,10 +235,10 @@ test('el menu movil comunica su estado y se cierra con Escape', async ({ page })
 test('la navegación principal recorre todas las rutas institucionales', async ({ page }) => {
   const routes = [
     { href: '/', heading: 'Liderazgo STEM' },
-    { href: '/eventos', heading: 'Eventos' },
-    { href: '/noticias', heading: 'Noticias' },
-    { href: '/nosotros', heading: 'LEAD UNMSM' },
-    { href: '/alianzas', heading: 'Una propuesta de alianza' },
+    { href: '/eventos', heading: 'Aprende, conecta y transforma ideas en acción' },
+    { href: '/noticias', heading: 'Ideas que movilizan a nuestra comunidad' },
+    { href: '/nosotros', heading: 'Una comunidad que convierte potencial en impacto' },
+    { href: '/alianzas', heading: 'Construyamos oportunidades que generan impacto' },
   ];
 
   for (const route of routes) {
@@ -183,29 +266,55 @@ test('la experiencia pública ya no expone la ruta Tu perfil', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Esta ruta no existe');
 });
 
-test('home comunica que la convocatoria no está abierta', async ({ page }) => {
+test('home no muestra la convocatoria cuando está cerrada', async ({ page }) => {
+  test.skip(applicationOpen, 'La convocatoria está abierta en la configuración editorial');
   await page.goto('/');
 
   const countdown = page.locator('[data-countdown]');
-  await expect(countdown).toBeVisible();
-  await expect(countdown.getByText('Actualmente no hay convocatoria abierta.')).toBeVisible();
-  await expect(countdown.locator('[data-units]')).toBeHidden();
+  await expect(countdown).toHaveCount(0);
+  await expect(page.getByText('Actualmente no hay convocatoria abierta.')).toHaveCount(0);
+  await expect(page.getByText('Convocatoria', { exact: true })).toHaveCount(0);
 });
 
-test('footer enlaza las redes oficiales', async ({ page }) => {
+test('footer moderno presenta marca, navegación e iconos sociales', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('link', { name: 'instagram' })).toHaveAttribute(
+  const footer = page.getByRole('contentinfo');
+  const footerLogo = footer.locator('.footer-brand-logo img');
+  await expect(footerLogo).toHaveAttribute('src', '/brand/lead-mark.png');
+  await expect
+    .poll(() => footerLogo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+
+  const instagram = footer.getByRole('link', { name: 'Instagram' });
+  await expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/lead_unmsm/');
+  await expect(instagram.locator('[data-social-icon]')).toHaveCount(1);
+
+  const linkedin = footer.getByRole('link', { name: 'LinkedIn' });
+  await expect(linkedin).toHaveAttribute('href', 'https://www.linkedin.com/company/lead-unmsm');
+  await expect(linkedin.locator('[data-social-icon]')).toHaveCount(1);
+
+  await expect(footer.getByRole('link', { name: 'Conocer LEAD Perú' })).toHaveAttribute(
     'href',
-    'https://www.instagram.com/lead_unmsm/',
+    'https://www.leadmindset.org/',
   );
-  await expect(page.getByRole('link', { name: 'linkedin' })).toHaveAttribute(
-    'href',
-    'https://www.linkedin.com/company/lead-unmsm',
-  );
+  await expect(footer.locator('[data-footer-nav-icon]')).toHaveCount(4);
+
+  const footerShell = footer.locator('.footer-shell');
+  await expect(footerShell).toHaveCSS('border-radius', '0px');
+  await expect(footerShell).toHaveCSS('box-shadow', 'none');
+  await expect(footerShell).toHaveCSS('background-image', 'none');
+});
+
+test('la interfaz usa una base visual azul noche', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 17, 31)');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07111F');
 });
 
 test('el countdown no interrumpe al lector de pantalla cada segundo', async ({ page }) => {
+  test.skip(!applicationOpen, 'La convocatoria está cerrada en la configuración editorial');
   await page.goto('/');
 
   const countdown = page.locator('[data-countdown]');

@@ -2,6 +2,7 @@
 import Countdown from '@/components/Countdown.astro';
 import HomeContentSections from '@/components/HomeContentSections.astro';
 import LeadHeroAnimation from '@/components/LeadHeroAnimation.astro';
+import LeadStarfield from '@/components/LeadStarfield.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { homeContent } from '@/data/home';
 import { siteConfig } from '@/config/site';
@@ -40,6 +41,7 @@ const [events, news, members] = await Promise.all([
         </div>
       )
     }
+    <LeadStarfield />
     {heroAppearance.animationEnabled && <LeadHeroAnimation />}
     <div class="container hero-content">
       <p class="eyebrow">{homeContent.eyebrow}</p>
@@ -53,7 +55,14 @@ const [events, news, members] = await Promise.all([
           {homeContent.secondaryAction.label}
         </a>
       </div>
-      <Countdown deadline={siteConfig.applicationDeadline} isOpen={siteConfig.applicationOpen} />
+      {
+        siteConfig.applicationOpen && (
+          <Countdown
+            deadline={siteConfig.applicationDeadline}
+            isOpen={siteConfig.applicationOpen}
+          />
+        )
+      }
     </div>
   </section>
   <HomeContentSections sections={homeContent.sections} {events} {news} {members} />
@@ -120,11 +129,11 @@ const [events, news, members] = await Promise.all([
     background:
       linear-gradient(
         90deg,
-        rgba(8, 8, 11, 0.96) 0%,
-        rgba(8, 8, 11, 0.78) 58%,
-        rgba(8, 8, 11, 0.58) 100%
+        rgba(7, 17, 31, 0.96) 0%,
+        rgba(7, 17, 31, 0.78) 58%,
+        rgba(7, 17, 31, 0.58) 100%
       ),
-      linear-gradient(0deg, rgba(8, 8, 11, 0.65), transparent 45%);
+      linear-gradient(0deg, rgba(7, 17, 31, 0.65), transparent 45%);
   }
 
   h1 {
@@ -161,7 +170,7 @@ const [events, news, members] = await Promise.all([
     }
 
     .hero-overlay {
-      background: rgba(8, 8, 11, 0.78);
+      background: rgba(7, 17, 31, 0.78);
     }
   }
 </style>

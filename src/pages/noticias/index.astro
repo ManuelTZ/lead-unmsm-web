@@ -5,13 +5,14 @@ import { contentRepository } from '@/services/content/repository';
 const news = await contentRepository.listNews();
 ---
 
-<BaseLayout title="Noticias">
+<BaseLayout title="Historias y novedades">
   <section class="section">
     <div class="container">
-      <p class="eyebrow">Radar STEM</p><h1 class="section-title">
-        Noticias, referentes y oportunidades.
+      <p class="eyebrow">Historias e iniciativas</p><h1 class="section-title">
+        Ideas que movilizan a nuestra comunidad
       </h1><p class="section-copy">
-        Formato editorial pensado para que LEAD UNMSM publique contenido breve sin saturar la home.
+        Conoce proyectos, aprendizajes y oportunidades que acercan el liderazgo y STEM a más
+        estudiantes.
       </p>
     </div>
   </section>
@@ -38,7 +39,7 @@ const news = await contentRepository.listNews();
 </BaseLayout>
 <style>
   .toned {
-    background: #0c0c10;
+    background: var(--ink-900);
     border-block: 1px solid var(--ink-800);
   }
   .news-list {

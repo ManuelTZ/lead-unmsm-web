@@ -26,10 +26,11 @@ describe('configuración del CMS', () => {
     },
   );
 
-  it('alinea el formulario exclusivo de Inicio con una sección Contacto en el CMS', () => {
+  it('alinea el formulario de Inicio y Alianzas con una sección Contacto en el CMS', () => {
     const config = read('public/admin/config.yml');
 
-    expect(config).toContain('label: ✉️ Contáctanos — solo Inicio');
+    expect(config).toContain('label: ✉️ Contáctanos — Inicio y Alianzas');
+    expect(config).not.toContain('name: contactFormUrl');
     expect(config).toContain('name: introduction');
     expect(config).not.toContain('label: Correo visible');
     expect(config).toContain('name: subjects');

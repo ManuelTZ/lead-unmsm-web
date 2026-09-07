@@ -1,69 +1,337 @@
 ---
 import { siteConfig } from '@/config/site';
+
+const footerLinks = [
+  ['/eventos', 'Eventos'],
+  ['/noticias', 'Noticias'],
+  ['/alianzas', 'Alianzas'],
+] as const;
 const socialEntries = Object.entries(siteConfig.socials).filter(([, url]) => Boolean(url));
+const socialLabels: Record<string, string> = {
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  tiktok: 'TikTok',
+};
+const currentYear = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="container footer-grid">
-    <div>
-      <strong>{siteConfig.name}</strong>
-      <p>STEM · liderazgo · innovación · impacto.</p>
-    </div>
-    <div>
-      <strong>Enlaces</strong>
-      <a href="/eventos">Eventos</a>
-      <a href="/noticias">Noticias</a>
-      <a href="/alianzas">Alianzas</a>
-    </div>
-    <div>
-      <strong>Redes</strong>
-      {
-        socialEntries.length > 0 ? (
-          socialEntries.map(([name, url]) => (
-            <a href={url} target="_blank" rel="noreferrer">
-              {name}
+  <div class="container footer-shell">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="/" aria-label="Ir al inicio de LEAD UNMSM">
+          <picture class="footer-brand-logo" aria-hidden="true">
+            <source srcset="/brand/lead-mark.webp" type="image/webp" />
+            <img
+              src="/brand/lead-mark.png"
+              width="560"
+              height="337"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+          <span>
+            <strong>{siteConfig.name}</strong>
+            <small>Liderazgo con propósito</small>
+          </span>
+        </a>
+        <p>
+          Una comunidad de San Marcos que conecta liderazgo, STEM e innovación para transformar
+          ideas en impacto.
+        </p>
+        {
+          siteConfig.leadPeruUrl && (
+            <a
+              class="footer-global-link"
+              href={siteConfig.leadPeruUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Conocer LEAD Perú"
+            >
+              <span>Conocer LEAD Perú</span>
+              <svg data-footer-nav-icon viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
+          )
+        }
+      </div>
+
+      <nav class="footer-links" aria-labelledby="footer-navigation-title">
+        <p class="footer-heading" id="footer-navigation-title">Explora</p>
+        {
+          footerLinks.map(([href, label]) => (
+            <a href={href}>
+              <span>{label}</span>
+              <svg data-footer-nav-icon viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </a>
           ))
-        ) : (
-          <span class="muted">Pendientes de configurar</span>
-        )
-      }
+        }
+      </nav>
+
+      <div class="footer-socials">
+        <p class="footer-heading">Conecta</p>
+        <p class="footer-social-copy">Sigue las iniciativas y novedades de la comunidad.</p>
+        {
+          socialEntries.length > 0 ? (
+            <div class="social-list">
+              {socialEntries.map(([name, url]) => (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={socialLabels[name] ?? name}
+                  data-social-link
+                >
+                  <svg data-social-icon viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                    {name === 'instagram' && (
+                      <>
+                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M17.5 6.5h.01" />
+                      </>
+                    )}
+                    {name === 'linkedin' && (
+                      <>
+                        <path d="M7 10v8M7 7v.01M11 18v-8M11 13.5a4 4 0 0 1 8 0V18" />
+                      </>
+                    )}
+                    {name === 'tiktok' && (
+                      <path d="M15 4v10.5a4.5 4.5 0 1 1-4.5-4.5M15 4c.6 2.2 1.9 3.5 4 4" />
+                    )}
+                  </svg>
+                  <span>{socialLabels[name] ?? name}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <span class="muted">Redes pendientes de configurar</span>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {currentYear} {siteConfig.name}</span>
+      <span>STEM · liderazgo · innovación · impacto</span>
     </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--ink-800);
-    padding: 42px 0;
-    background: #060608;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(240, 125, 164, 0.16);
+    padding: 0;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(232, 62, 120, 0.13), transparent 30rem), #050e1a;
   }
-  .footer-grid {
+  .footer::after {
+    position: absolute;
+    right: -12rem;
+    bottom: -18rem;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    background: rgba(37, 74, 121, 0.2);
+    filter: blur(90px);
+    content: '';
+    pointer-events: none;
+  }
+  .footer-shell {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .footer-main {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(150px, 0.65fr) minmax(220px, 0.9fr);
+    gap: clamp(36px, 6vw, 84px);
+    padding: clamp(48px, 6vw, 72px) 0;
   }
-  .footer p {
-    margin: 8px 0 0;
+  .footer-brand {
+    max-width: 440px;
+  }
+  .footer-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .footer-brand-logo {
+    display: grid;
+    width: 68px;
+    height: 48px;
+    place-items: center;
+    border: 1px solid rgba(240, 125, 164, 0.2);
+    border-radius: 14px;
+    background: rgba(5, 14, 26, 0.68);
+  }
+  .footer-brand-logo img {
+    width: 55px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .footer-brand-link strong,
+  .footer-brand-link small {
+    display: block;
+  }
+  .footer-brand-link strong {
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+  .footer-brand-link small {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .footer-brand > p,
+  .footer-social-copy {
     color: var(--muted);
   }
-  .footer strong {
-    display: block;
-    margin-bottom: 9px;
+  .footer-brand > p {
+    margin: 22px 0;
+    font-size: 0.96rem;
   }
-  .footer a {
-    display: block;
-    width: fit-content;
+  .footer-global-link {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid rgba(232, 62, 120, 0.55);
+    border-radius: 999px;
+    padding: 9px 14px;
+    color: var(--rose-200);
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 850;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      transform 160ms ease;
+  }
+  .footer-global-link:hover {
+    border-color: var(--rose-300);
+    background: rgba(232, 62, 120, 0.11);
+    transform: translateY(-2px);
+  }
+  .footer-global-link svg,
+  .footer-links svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .footer-heading {
+    margin: 0 0 18px;
+    color: var(--white);
+    font-size: 0.76rem;
+    font-weight: 850;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .footer-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(167, 191, 223, 0.11);
+    padding: 11px 0;
     color: var(--muted);
     text-decoration: none;
-    margin: 6px 0;
+    transition:
+      color 160ms ease,
+      padding-left 160ms ease;
   }
-  .footer a:hover {
-    color: var(--rose-300);
+  .footer-links a:hover {
+    padding-left: 4px;
+    color: var(--rose-200);
   }
-  @media (max-width: 720px) {
-    .footer-grid {
+  .footer-links a:last-child {
+    border-bottom: 0;
+  }
+  .footer-social-copy {
+    margin: -4px 0 18px;
+    font-size: 0.9rem;
+  }
+  .social-list {
+    display: grid;
+    gap: 10px;
+  }
+  .social-list a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(167, 191, 223, 0.13);
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: rgba(5, 14, 26, 0.5);
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 760;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      transform 160ms ease;
+  }
+  .social-list a:hover {
+    border-color: rgba(240, 125, 164, 0.48);
+    background: rgba(232, 62, 120, 0.09);
+    transform: translateX(3px);
+  }
+  .social-list svg {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    padding: 5px;
+    background: rgba(232, 62, 120, 0.12);
+    stroke: var(--rose-200);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid rgba(167, 191, 223, 0.12);
+    padding: 20px 0 28px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  @media (max-width: 860px) {
+    .footer-main {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 580px) {
+    .footer-main {
       grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .footer-brand {
+      grid-column: auto;
+    }
+    .footer-bottom {
+      align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>

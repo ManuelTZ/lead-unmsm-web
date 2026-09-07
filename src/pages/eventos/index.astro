@@ -7,13 +7,14 @@ const upcoming = events.filter((event) => event.status === 'upcoming');
 const past = events.filter((event) => event.status === 'past');
 ---
 
-<BaseLayout title="Eventos">
+<BaseLayout title="Agenda y eventos">
   <section class="section">
     <div class="container">
-      <p class="eyebrow">Agenda</p><h1 class="section-title">Eventos y oportunidades</h1><p
-        class="section-copy"
-      >
-        La prioridad funcional: entender el evento y llegar al registro sin fricción.
+      <p class="eyebrow">Agenda LEAD</p><h1 class="section-title">
+        Aprende, conecta y transforma ideas en acción
+      </h1><p class="section-copy">
+        Explora encuentros para fortalecer habilidades, compartir conocimiento y crear impacto desde
+        la comunidad universitaria.
       </p>
     </div>
   </section>
@@ -57,7 +58,7 @@ const past = events.filter((event) => event.status === 'past');
 </BaseLayout>
 <style>
   .toned {
-    background: #0c0c10;
+    background: var(--ink-900);
     border-block: 1px solid var(--ink-800);
   }
   h2 {

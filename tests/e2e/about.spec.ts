@@ -8,7 +8,9 @@ const members = JSON.parse(readFileSync('src/content/members.json', 'utf8')) as 
 test('nosotros muestra los integrantes publicados desde el CMS', async ({ page }) => {
   await page.goto('/nosotros');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('LEAD UNMSM');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Una comunidad que convierte potencial en impacto',
+  );
   await expect(page.locator('[data-member]')).toHaveCount(members.items.length);
 
   for (const member of members.items) {

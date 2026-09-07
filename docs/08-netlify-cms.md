@@ -39,7 +39,7 @@ Conviene agrupar correcciones relacionadas en una publicación. El plan Free usa
 
 ## Entrega del formulario de contacto
 
-El formulario de Inicio se detecta automáticamente durante el deploy porque usa Netlify Forms; no requiere un backend propio. Después del primer despliegue que incluya el formulario:
+El formulario compartido por Inicio y Alianzas se detecta automáticamente durante el deploy porque usa Netlify Forms; no requiere un backend propio. Después del primer despliegue que incluya el formulario:
 
 1. Entrar al proyecto en Netlify y abrir **Forms**.
 2. Seleccionar `contacto-lead-unmsm`.
@@ -47,7 +47,7 @@ El formulario de Inicio se detecta automáticamente durante el deploy porque usa
 4. Configurar `leadunmsm@gmail.com` como destinatario y guardar.
 5. Enviar un mensaje de prueba desde el dominio publicado y confirmar recepción y carpeta de spam.
 
-Los asuntos se editan desde **Contenido institucional → Contáctanos — solo Inicio**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
+Los asuntos se editan desde **Contenido institucional → Contáctanos — Inicio y Alianzas**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
 
 ## Organización del panel
 

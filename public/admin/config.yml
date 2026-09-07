@@ -28,7 +28,6 @@ collections:
               - { label: Convocatoria abierta, name: open, widget: boolean, default: false }
               - { label: Formulario de Google, name: formUrl, widget: string, required: false }
               - { label: Fecha de cierre, name: deadline, widget: datetime, required: false }
-          - { label: Formulario de contacto, name: contactFormUrl, widget: string, required: false }
           - { label: Enlace de LEAD Perú, name: leadPeruUrl, widget: string, required: true }
           - label: Redes sociales
             name: socials
@@ -105,7 +104,7 @@ collections:
               - { label: Introducción, name: introduction, widget: text, required: true }
 
       - name: contact
-        label: ✉️ Contáctanos — solo Inicio
+        label: ✉️ Contáctanos — Inicio y Alianzas
         file: src/content/contact.json
         format: json
         fields:

@@ -18,7 +18,9 @@ const articles = readdirSync(newsDirectory)
 test('noticias representa la colección y permite abrir cada publicación', async ({ page }) => {
   await page.goto('/noticias');
 
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Noticias');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Ideas que movilizan a nuestra comunidad',
+  );
 
   if (articles.length === 0) {
     await expect(page.getByText('Todavía no hay noticias publicadas.')).toBeVisible();

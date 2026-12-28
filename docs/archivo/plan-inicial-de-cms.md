@@ -1,4 +1,6 @@
-# 08 — Plan de CMS / edición no técnica
+# Plan de CMS / edición no técnica
+
+> Documento histórico. Explica cómo se llegó hasta aquí y puede no coincidir con el estado actual.
 
 ## Fase MVP
 

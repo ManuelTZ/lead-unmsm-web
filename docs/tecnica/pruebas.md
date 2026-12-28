@@ -1,4 +1,4 @@
-# 05 — Estrategia de pruebas
+# Estrategia de pruebas
 
 ## Pirámide
 

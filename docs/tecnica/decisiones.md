@@ -1,5 +1,7 @@
 # Decisiones de arquitectura (ADR ligero)
 
+Las decisiones no se reescriben: cuando una cambia, se añade otra que la reemplaza. Por eso las antiguas pueden mencionar rutas y herramientas que ya no existen.
+
 ## ADR-001 — Static-first
 
 **Estado:** aceptado.
@@ -234,7 +236,7 @@ La base vuelve a carbón y rosa, como pide `AGENTS.md`. El campo rosa claro se r
 
 **Dependencia:** `@fontsource-variable/archivo` (licencia OFL). Aloja la tipografía en el sitio, sin peticiones a terceros; el archivo principal pesa unos 103 KB.
 
-**Pendiente:** la validación con 5–8 personas de `docs/09-ux-research-plan.md` no se ha hecho.
+**Pendiente:** la validación con 5–8 personas de `docs/producto/plan-de-pruebas-con-usuarios.md` no se ha hecho.
 
 ## ADR-038 — Los editores entran con su cuenta de GitHub
 
@@ -257,3 +259,9 @@ El flujo queda en dos estados, borrador y listo para publicar. Se desactivan ban
 **Costo:** las vistas previas son una copia aproximada del diseño y se mantienen a mano. Sveltia recomienda usar siempre su última versión; aquí se fija con hash de integridad, como en ADR-036, y hay que actualizarla periódicamente.
 
 **Dependencia:** `yaml` (solo desarrollo, ya presente de forma indirecta). Permite que las pruebas lean la configuración por su estructura.
+
+## ADR-040 — Una sola carpeta de contenido y documentación por temas
+
+**Estado:** aceptado.
+
+El contenido estaba repartido entre `content/` y `src/content/`. Ahora todo vive en `content/`, fuera del código, y `content/general/` reúne los archivos únicos. La documentación se agrupa en producto, técnica, guías y archivo, sin numeración. Se retiran los scripts y la guía para crear el repositorio, que ya cumplieron su función; siguen en el historial de Git.

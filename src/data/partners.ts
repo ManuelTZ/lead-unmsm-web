@@ -1,5 +1,5 @@
 import type { Partner } from '@/models/content';
-import content from '@/content/partners.json';
+import content from '@content/general/partners.json';
 import { isNonEmptyString, keepValidEntries, toEntries } from '@/lib/contentFields';
 import { normalizePublicUrl } from '@/lib/publicUrl';
 

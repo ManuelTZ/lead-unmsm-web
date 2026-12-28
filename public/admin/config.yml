@@ -1,4 +1,4 @@
-# Panel de contenido (Sveltia CMS). Guía: docs/08-netlify-cms.md
+# Panel de contenido (Sveltia CMS). Guía: docs/guias/panel-y-publicacion.md
 backend:
   name: github
   repo: ManuelTZ/lead-unmsm-web
@@ -57,7 +57,7 @@ collection_groups:
     singletons:
       - name: home
         label: Portada
-        file: src/content/home.json
+        file: content/general/home.json
         fields:
           - label: Título
             name: title
@@ -483,7 +483,7 @@ collection_groups:
     singletons:
       - name: partners
         label: Aliados
-        file: src/content/partners.json
+        file: content/general/partners.json
         fields:
           - label: Organizaciones aliadas
             name: items
@@ -502,7 +502,7 @@ collection_groups:
         icon: handshake
       - name: contact
         label: Formulario de contacto
-        file: src/content/contact.json
+        file: content/general/contact.json
         fields:
           - label: Título
             name: title
@@ -529,7 +529,7 @@ collection_groups:
     singletons:
       - name: popups
         label: Avisos emergentes
-        file: src/content/popups.json
+        file: content/general/popups.json
         fields:
           - label: Avisos
             name: items
@@ -608,7 +608,7 @@ collection_groups:
         icon: campaign
       - name: site
         label: Datos generales y redes
-        file: src/content/site.json
+        file: content/general/site.json
         fields:
           - label: Nombre
             name: name

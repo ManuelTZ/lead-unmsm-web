@@ -4,7 +4,10 @@ import { resolve } from 'node:path';
 const required = [
   'AGENTS.md',
   'README.md',
-  'docs/01-roadmap.md',
+  'CONTRIBUTING.md',
+  'docs/README.md',
+  'docs/producto/roadmap.md',
+  'docs/tecnica/decisiones.md',
   'src/pages/index.astro',
   'src/pages/eventos/index.astro',
   'src/pages/noticias/index.astro',

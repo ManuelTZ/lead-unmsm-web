@@ -1,4 +1,4 @@
-import content from '@/content/home.json';
+import content from '@content/general/home.json';
 import { normalizeLocalMediaPath } from '@/lib/media';
 
 export type HeroBackgroundType = 'none' | 'image' | 'video';

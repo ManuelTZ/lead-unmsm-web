@@ -22,12 +22,12 @@ describe('configuración editorial del sitio', () => {
 
 const loadWith = async (content: unknown) => {
   vi.resetModules();
-  vi.doMock('@/content/site.json', () => ({ default: content }));
+  vi.doMock('@content/general/site.json', () => ({ default: content }));
   return (await import('@/config/site')).siteConfig;
 };
 
 describe('configuración general editable', () => {
-  afterEach(() => vi.doUnmock('@/content/site.json'));
+  afterEach(() => vi.doUnmock('@content/general/site.json'));
 
   it('funciona cuando el panel elimina los campos opcionales vacíos', async () => {
     const config = await loadWith({

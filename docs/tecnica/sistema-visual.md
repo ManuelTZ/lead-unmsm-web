@@ -1,4 +1,4 @@
-# 04 — Sistema visual
+# Sistema visual
 
 La fuente de verdad es `src/styles/global.css`. La razón de cada elección está en ADR-037.
 

@@ -1,4 +1,4 @@
-# 01 — Roadmap incremental
+# Roadmap incremental
 
 La regla es: **una fase produce una versión usable y comprobable**. No se inicia la fase siguiente con pruebas rojas.
 

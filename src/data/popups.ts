@@ -1,4 +1,4 @@
-import content from '@/content/popups.json';
+import content from '@content/general/popups.json';
 import { normalizeLocalMediaPath } from '@/lib/media';
 import { normalizePublicUrl } from '@/lib/publicUrl';
 

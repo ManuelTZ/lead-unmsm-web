@@ -108,7 +108,7 @@ describe('organización del panel', () => {
 
 describe('contenido editable', () => {
   it.each(['site', 'home', 'contact', 'popups', 'partners'])('edita el archivo %s', (name) => {
-    expect(entry(name).file).toBe(`src/content/${name}.json`);
+    expect(entry(name).file).toBe(`content/general/${name}.json`);
     expect(existsSync(entry(name).file)).toBe(true);
   });
 
@@ -336,10 +336,7 @@ describe('contenido editable', () => {
 
 describe('publicación', () => {
   it('deja que el panel escriba su JSON sin bloquear el control de formato', () => {
-    const prettierIgnore = read('.prettierignore');
-
-    expect(prettierIgnore).toContain('content/**/*.json');
-    expect(prettierIgnore).toContain('src/content/*.json');
+    expect(read('.prettierignore')).toContain('content/**/*.json');
   });
 
   it('configura un build verificable y publicable en Netlify', () => {

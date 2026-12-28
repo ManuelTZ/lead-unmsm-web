@@ -1,83 +1,89 @@
-# LEAD UNMSM Web — starter para Codex + GitHub
+<p align="center">
+  <img src="public/brand/lead-mark.png" alt="Isotipo de LEAD" width="120" />
+</p>
 
-Base de proyecto creada para desarrollar la web de LEAD UNMSM con una metodología incremental: **funcionalidad primero, pruebas en cada incremento y fase UX/UI después de validar el producto**.
+<h1 align="center">LEAD UNMSM</h1>
 
-## Qué contiene
+<p align="center">Web institucional de LEAD en la Universidad Nacional Mayor de San Marcos.</p>
 
-- Astro + TypeScript, salida estática.
-- Diseño inicial sobrio negro/rosa, deliberadamente distinto del referente LEAD UNI.
-- Páginas: Inicio, Eventos, Noticias, Nosotros, pilares y Alianzas.
-- Contenido JSON tipado, desacoplado de la UI y administrable desde Sveltia CMS.
-- Countdown como función testeable.
-- Vitest para pruebas unitarias.
-- Playwright para pruebas end-to-end desktop y móvil.
-- CI de GitHub Actions.
-- `AGENTS.md` para que Codex respete la metodología del repositorio.
-- Configuración de Netlify para despliegues verificados.
-- Roadmap por fases y prompts listos para Codex.
+<p align="center">
+  <a href="https://lead-unmsm.netlify.app">Ver la web</a> ·
+  <a href="docs/README.md">Documentación</a> ·
+  <a href="CONTRIBUTING.md">Cómo contribuir</a>
+</p>
 
-## 1. Requisitos
+<p align="center">
+  <a href="https://github.com/ManuelTZ/lead-unmsm-web/actions/workflows/ci.yml"><img src="https://github.com/ManuelTZ/lead-unmsm-web/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de las pruebas" /></a>
+</p>
 
-- Node.js 22 (ver `.nvmrc`).
-- Git.
-- Una cuenta de GitHub.
-- Codex CLI, app o Codex conectado al repositorio de GitHub.
+![Portada de la web de LEAD UNMSM](docs/imagenes/portada.png)
 
-## 2. Primera ejecución
+Presenta los pilares, el equipo, los eventos y las noticias del chapter, y recibe mensajes de estudiantes y aliados. El equipo actualiza el contenido desde un panel, sin tocar código.
+
+> **Estado:** prototipo publicado y sin indexar. Faltan el contenido definitivo y la aprobación de los textos. Ver [estado por fase](docs/producto/estado.md).
+
+## Empezar
+
+Necesitas Git y Node.js 22.
 
 ```bash
-cp .env.example .env
+git clone https://github.com/ManuelTZ/lead-unmsm-web.git
+cd lead-unmsm-web
 npm install
-npx playwright install chromium
-npm run doctor
 npm run dev
 ```
 
-Abrir `http://localhost:4321`.
+Abre `http://localhost:4321`.
 
-Después del primer `npm install`, **commitear `package-lock.json`** para que CI y el resto del equipo usen exactamente las mismas dependencias.
+## Estructura
 
-## 3. Antes de cada push
-
-```bash
-npm run verify
-npm run test:e2e
+```text
+content/            Lo que se lee en la web; se edita desde el panel
+├── events/         Eventos
+├── news/           Noticias
+├── members/        Equipo
+├── pillars/        Pilares
+└── general/        Portada, contacto, aliados, avisos y datos del sitio
+public/             Archivos que se sirven tal cual
+├── admin/          Panel de contenido
+└── brand/          Logos
+src/                Código de la web
+├── pages/          Una ruta por archivo
+├── components/     Piezas de la interfaz
+├── layouts/        Plantilla común
+├── styles/         Colores, tipografía y estilos
+├── data/           Lee, valida y ordena el contenido
+├── services/       Acceso al contenido desde las páginas
+├── models/         Tipos de datos
+├── lib/            Funciones con sus pruebas
+└── config/         Configuración del sitio
+tests/              Pruebas en el navegador y contenido de ejemplo
+scripts/            Comprobaciones automáticas
+docs/               Documentación
 ```
 
-## 4. Flujo recomendado por feature
+## Comandos
 
-```bash
-git checkout main
-git pull
-git checkout -b feat/02-eventos
-# Pedir a Codex una sola unidad funcional
-npm run verify
-npm run test:e2e
-git add .
-git commit -m "feat(events): add event listing and registration CTA"
-git push -u origin feat/02-eventos
-```
+| Comando            | Qué hace                                                  |
+| ------------------ | --------------------------------------------------------- |
+| `npm run dev`      | Abre la web en local                                      |
+| `npm run build`    | Genera la web en `dist/`                                  |
+| `npm run verify`   | Revisa formato, tipos, pruebas unitarias, build y enlaces |
+| `npm run test:e2e` | Prueba la web en un navegador, en escritorio y móvil      |
+| `npm run format`   | Da formato a los archivos                                 |
 
-Abrir PR, revisar CI y fusionar solo con todas las pruebas verdes.
+`test:e2e` necesita un navegador: instálalo una vez con `npx playwright install chromium`.
 
-## 5. Contenido editable
+## Cómo se publica
 
-El contenido administrable vive en `src/content` y la web lo consume mediante la capa `src/services/content`. Sveltia CMS ofrece el panel `/admin/`; la activación gratuita en Netlify y el flujo para invitar editores están documentados en `docs/08-netlify-cms.md`.
+1. Alguien guarda un borrador en el [panel](https://lead-unmsm.netlify.app/admin/) o abre un pull request.
+2. Otra persona lo revisa y lo publica en `main`.
+3. Netlify ejecuta `npm run verify` y actualiza la web. Si algo falla, sigue en línea la versión anterior.
 
-## 6. Marca
+## Tecnología
 
-Los logos oficiales confirmados están en `public/brand/`. Las reglas de uso y sustitución están documentadas en `public/brand/README.md`.
+[Astro](https://astro.build) y TypeScript para la web, [Sveltia CMS](https://sveltiacms.app) para el panel, [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev) para las pruebas y [Netlify](https://www.netlify.com) para publicar. No usa base de datos.
 
-## Documentación
+## Marca
 
-Empieza por:
-
-1. `docs/00-product-spec.md`
-2. `docs/01-roadmap.md`
-3. `docs/06-codex-prompts.md`
-4. `docs/07-github-workflow.md`
-5. `docs/08-netlify-cms.md`
-
-## Estado
-
-Este repositorio es un **prototipo funcional listo para conectar a Netlify**. No publica eventos, noticias, cifras ni integrantes inventados. Los textos institucionales provisionales deben aprobarse antes de permitir la indexación.
+El nombre y los logos pertenecen a LEAD. Sus reglas de uso están en [public/brand](public/brand/README.md).

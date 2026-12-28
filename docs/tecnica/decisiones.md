@@ -276,7 +276,7 @@ También se retira `docs/archivo`. Sus pendientes vigentes pasan a `docs/product
 
 ## ADR-042 — Preparar la publicación en Cloudflare
 
-**Estado:** propuesto; se acepta al completar la prueba de `docs/guias/mudanza-a-cloudflare.md`.
+**Estado:** aceptado. La web, el acceso, un borrador y el formulario se probaron en Cloudflare; Netlify sigue activo hasta completar el cambio (`docs/guias/mudanza-a-cloudflare.md`).
 
 Netlify limita las publicaciones mensuales y resuelve también el acceso y el formulario. Cloudflare admite más publicaciones gratuitas. Se eligió Workers en lugar de Pages porque Cloudflare lo recomienda para proyectos nuevos y permite servir la web y el acceso desde un solo proyecto. A cambio, un dominio propio tendrá que administrarse en Cloudflare.
 

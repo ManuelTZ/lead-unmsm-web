@@ -176,3 +176,16 @@ test('ninguna página desborda horizontalmente', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('el contacto abre el formulario de Google cuando está configurado', async ({ page }) => {
+  for (const path of ['/', '/alianzas']) {
+    await page.goto(path);
+
+    const contact = page.locator('#contacto');
+    await expect(contact.getByRole('heading', { name: 'Contáctanos' })).toBeVisible();
+    const link = contact.getByRole('link', { name: /Escríbenos/ });
+    await expect(link).toHaveAttribute('href', 'https://forms.gle/ejemplo');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(contact.locator('form')).toHaveCount(0);
+  }
+});

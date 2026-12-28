@@ -183,6 +183,7 @@ collection_groups:
                 widget: datetime
                 required: true
                 type: date
+                hint: Elígela antes de guardar por primera vez, porque forma parte de la dirección.
               - label: Hora de inicio
                 name: startTime
                 widget: string
@@ -308,6 +309,7 @@ collection_groups:
                 widget: datetime
                 required: true
                 type: date
+                default: '{{now}}'
               - label: Autor
                 name: author
                 widget: string
@@ -512,9 +514,18 @@ collection_groups:
             name: introduction
             widget: text
             required: true
+          - label: Formulario de Google
+            name: formUrl
+            widget: string
+            required: false
+            pattern:
+              - '^$|^https://(forms\.gle/\w+|docs\.google\.com/forms/d/e/[\w-]+/viewform(\?.*)?)$'
+              - Pega el enlace de «Enviar» en Google Forms, no el de la página donde lo editas.
+            hint: La web mostrará un botón que abre este formulario.
           - label: Asuntos disponibles
             name: subjects
             widget: list
+            hint: Solo se usan si no hay un formulario de Google. En ese caso, los asuntos se editan en Google.
             required: true
             min: 1
             field:

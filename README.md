@@ -57,6 +57,7 @@ src/                Código de la web
 ├── models/         Tipos de datos
 ├── lib/            Funciones con sus pruebas
 └── config/         Configuración del sitio
+worker/             Acceso al panel en Cloudflare
 tests/              Pruebas en el navegador y contenido de ejemplo
 scripts/            Comprobaciones automáticas
 docs/               Documentación

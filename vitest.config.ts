@@ -12,6 +12,6 @@ export default defineConfig({
     environment: 'node',
     // Las advertencias de datos inválidos de prueba no deben confundirse con las del build.
     onConsoleLog: (log) => !log.includes('[contenido]'),
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'worker/**/*.test.ts'],
   },
 });

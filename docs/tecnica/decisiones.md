@@ -273,3 +273,16 @@ El contenido estaba repartido entre `content/` y `src/content/`. Ahora todo vive
 Ninguna página usaba esas dos colecciones ni podían editarse. Se eliminan sus datos, modelos y funciones. Si vuelven a hacer falta, se añaden junto con la sección que las muestre; la regla de ADR-007 sobre fuentes verificables sigue vigente. Una prueba avisa si algún archivo de `content/general` queda sin edición en el panel.
 
 También se retira `docs/archivo`. Sus pendientes vigentes pasan a `docs/producto/estado.md`; el resto sigue en el historial de Git.
+
+## ADR-042 — Preparar la publicación en Cloudflare
+
+**Estado:** aceptado. La web, el acceso, un borrador y el formulario se probaron en Cloudflare; Netlify sigue activo hasta completar el cambio (`docs/guias/mudanza-a-cloudflare.md`).
+
+Netlify limita las publicaciones mensuales y resuelve también el acceso y el formulario. Cloudflare admite más publicaciones gratuitas. Se eligió Workers en lugar de Pages porque Cloudflare lo recomienda para proyectos nuevos y permite servir la web y el acceso desde un solo proyecto. A cambio, un dominio propio tendrá que administrarse en Cloudflare.
+
+- **Acceso:** `worker/index.ts` sigue el protocolo del autenticador de Sveltia, reducido a esta web: solo entrega el acceso a su propio origen, usa estado y PKCE, y renueva los accesos vencidos. Se escribió aquí, en lugar de desplegar el autenticador aparte, para no mantener un segundo proyecto. Es código sensible y cualquier cambio exige sus pruebas.
+- **Permisos:** una GitHub App instalada solo en este repositorio reemplaza a la OAuth App, que alcanzaba todos los repositorios públicos de cada editor.
+- **Formulario:** un botón abre un formulario de Google. Es gratis, el equipo ya lo usa para inscripciones y se cambia desde el panel; a cambio, la persona sale de la web y ve el diseño de Google. Sin enlace se mantiene el formulario propio, que solo funciona en Netlify; en Cloudflare se ofrecen Instagram y LinkedIn para no perder mensajes.
+- **Convivencia:** el mismo código funciona en ambos servicios. `public/_headers` reemplaza las cabeceras de `netlify.toml`.
+
+`wrangler` se ejecuta con versión fija desde `npm run deploy:cloudflare` y no se añade como dependencia: solo lo usa Cloudflare al publicar.

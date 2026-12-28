@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && npm run build:fixture && playwright test",
     "test:e2e:ci": "playwright test",
+    "deploy:cloudflare": "npx --yes wrangler@4.177.0 deploy",
     "doctor": "node scripts/repo-doctor.mjs",
     "check:links": "node scripts/check-links.mjs",
     "verify": "npm run doctor && npm run format:check && npm run check && npm run test:unit && npm run build && npm run check:links"

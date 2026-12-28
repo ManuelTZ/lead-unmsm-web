@@ -1,19 +1,12 @@
-# Mudanza de Netlify a Cloudflare
+# Cloudflare
 
-El código de esta rama funciona en los dos servicios. Netlify sigue publicando `main` hasta el último paso, así que se puede probar sin cortes y volver atrás.
-
-| Lo que hacía Netlify   | Quién lo hace en Cloudflare                                      |
-| ---------------------- | ---------------------------------------------------------------- |
-| Publicar la web        | Cloudflare Workers, desde el mismo repositorio (`wrangler.json`) |
-| Cabeceras de seguridad | `public/_headers`, que ambos leen                                |
-| Acceso al panel        | `worker/index.ts`, en la misma web                               |
-| Formulario de contacto | Un formulario de Google, enlazado desde la web                   |
+Cómo está configurada la publicación y cómo repetirla en otra cuenta. Cada cambio en `main` se publica solo.
 
 Usa cuentas de LEAD, no personales. Las claves se pegan solo donde indica cada paso: nunca en el repositorio, un chat o un correo.
 
 ## 1. Formulario de Google
 
-Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto ofrece Instagram y LinkedIn.
+Mientras falte, la sección de contacto ofrece Instagram y LinkedIn.
 
 1. Con la cuenta de Google de LEAD, crea un formulario en [forms.google.com](https://forms.google.com) llamado `Contacto LEAD UNMSM`.
 2. Agrega estas preguntas, todas obligatorias:
@@ -29,7 +22,7 @@ Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto of
 4. Pulsa **Publicar** y, en **Gestionar**, permite que responda cualquier persona con el enlace.
 5. En **Respuestas → Más**, activa **Recibir notificaciones por correo electrónico de respuestas nuevas**.
 6. Copia el enlace para quien responde. Empieza con `https://forms.gle/` o termina en `/viewform`. El que termina en `/edit` no sirve.
-7. Guárdalo en `formUrl`, dentro de `content/general/contact.json` de esta rama. Más adelante se cambia desde el panel, en **Alianzas → Formulario de contacto**.
+7. Pégalo en el panel, en **Alianzas → Formulario de contacto**.
 
 Ábrelo en una ventana de incógnito para confirmar que no pide iniciar sesión.
 
@@ -42,7 +35,7 @@ Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto of
    | Campo              | Valor                                                  |
    | ------------------ | ------------------------------------------------------ |
    | Nombre             | `lead-unmsm` (debe ser idéntico al de `wrangler.json`) |
-   | Rama de producción | `feat/cloudflare` durante la prueba                    |
+   | Rama de producción | `main`                                                 |
    | Build command      | `npm run verify`                                       |
    | Deploy command     | `npm run deploy:cloudflare`                            |
 
@@ -52,8 +45,8 @@ Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto of
    | ------------------ | ------ |
    | `PUBLIC_PROTOTYPE` | `true` |
 
-5. Pulsa **Save and Deploy**. Si no pudiste elegir la rama, el primer intento usará `main` y fallará con `Missing script: "deploy:cloudflare"`. Cámbiala en **Settings → Build → Branch control** y sube un cambio a `feat/cloudflare`: eso inicia la publicación.
-6. Desactiva **Enable Preview Builds** en el mismo lugar. Así los borradores del panel no gastan minutos.
+5. Pulsa **Save and Deploy**.
+6. Desactiva **Enable Preview Builds** en **Settings → Build → Branch control**. Así los borradores del panel no gastan minutos.
 7. Copia la dirección final, parecida a `https://lead-unmsm.TU-CUENTA.workers.dev`. Agrégala como variable de build `PUBLIC_SITE_URL` y vuelve a desplegar.
 
 ## 3. Acceso al panel
@@ -79,7 +72,7 @@ Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto of
 
 Deben ser de tipo Secret: las variables de texto pueden perderse en el siguiente despliegue.
 
-Los editores siguen siendo colaboradores del repositorio. La diferencia es que el panel ya solo alcanza este repositorio.
+Los editores siguen siendo colaboradores del repositorio. El panel solo alcanza este repositorio.
 
 ## 4. Prueba
 
@@ -89,18 +82,9 @@ Los editores siguen siendo colaboradores del repositorio. La diferencia es que e
 - [ ] En `/admin/` se puede entrar con GitHub.
 - [ ] Se puede guardar un borrador y eliminarlo.
 
-El panel de prueba edita el contenido real. No publiques nada que no quieras ver en la web.
+El panel edita el contenido real. No publiques nada que no quieras ver en la web.
 
 Se entra al panel desde la dirección principal. Si cambia, por ejemplo al conectar un dominio, agrega la nueva **Callback URL** en la GitHub App y actualiza `PUBLIC_SITE_URL`.
-
-## 5. Cambio definitivo
-
-1. Fusiona esta rama en `main`.
-2. En Cloudflare, cambia la rama de producción a `main` y despliega.
-3. Repite la prueba.
-4. Actualiza la dirección donde esté compartida: Instagram, LinkedIn y el repositorio.
-5. Descarga de Netlify los mensajes recibidos en **Forms**.
-6. Deja Netlify unos días redirigiendo a la dirección nueva y después elimina el proyecto y la OAuth App antigua de GitHub.
 
 ## Si algo falla
 
@@ -113,7 +97,7 @@ Se entra al panel desde la dirección principal. Si cambia, por ejemplo al conec
 | El inicio de sesión venció               | Pasaron más de 10 minutos o el navegador bloquea las cookies    |
 | No tienes acceso al repositorio          | La persona no es colaboradora o la aplicación no está instalada |
 
-Para volver atrás basta con seguir usando la dirección de Netlify.
+Para volver a una versión anterior, abre **Deployments** en Cloudflare y elige una publicación previa.
 
 ## Límites del plan gratuito
 

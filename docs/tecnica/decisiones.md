@@ -276,7 +276,7 @@ También se retira `docs/archivo`. Sus pendientes vigentes pasan a `docs/product
 
 ## ADR-042 — Preparar la publicación en Cloudflare
 
-**Estado:** aceptado. La web, el acceso, un borrador y el formulario se probaron en Cloudflare; Netlify sigue activo hasta completar el cambio (`docs/guias/mudanza-a-cloudflare.md`).
+**Estado:** aceptado. La web, el acceso, un borrador y el formulario se probaron en Cloudflare (`docs/guias/cloudflare.md`). La convivencia con Netlify termina en ADR-043.
 
 Netlify limita las publicaciones mensuales y resuelve también el acceso y el formulario. Cloudflare admite más publicaciones gratuitas. Se eligió Workers en lugar de Pages porque Cloudflare lo recomienda para proyectos nuevos y permite servir la web y el acceso desde un solo proyecto. A cambio, un dominio propio tendrá que administrarse en Cloudflare.
 
@@ -286,3 +286,9 @@ Netlify limita las publicaciones mensuales y resuelve también el acceso y el fo
 - **Convivencia:** el mismo código funciona en ambos servicios. `public/_headers` reemplaza las cabeceras de `netlify.toml`.
 
 `wrangler` se ejecuta con versión fija desde `npm run deploy:cloudflare` y no se añade como dependencia: solo lo usa Cloudflare al publicar.
+
+## ADR-043 — Retirar Netlify
+
+**Estado:** aceptado; reemplaza lo relativo a Netlify de ADR-016, ADR-024, ADR-038 y ADR-042.
+
+La dirección de Netlify nunca se difundió ni recibió mensajes, así que no hace falta redirigirla. Se eliminan `netlify.toml`, su acceso al panel, el formulario propio, sus asuntos y la página de confirmación. Sin enlace de Google Forms, el contacto ofrece Instagram y LinkedIn.

@@ -1,8 +1,8 @@
-# Netlify + panel de contenido (Sveltia CMS)
+# Panel de contenido y publicación
 
-La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con [Sveltia CMS](https://sveltiacms.app/). El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código. Entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
+La web se publica en Cloudflare: <https://lead-unmsm.lead-unmsm.workers.dev>. El contenido se administra desde [/admin/](https://lead-unmsm.lead-unmsm.workers.dev/admin/) con [Sveltia CMS](https://sveltiacms.app/) y queda versionado en GitHub. Los editores usan formularios y no tocan código; entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
 
-> La web se publica en Cloudflare: <https://lead-unmsm.lead-unmsm.workers.dev>. El panel está en [/admin/](https://lead-unmsm.lead-unmsm.workers.dev/admin/). Su configuración está en [Mudanza a Cloudflare](mudanza-a-cloudflare.md). Netlify sigue activo durante el cambio; las secciones que lo mencionan dejarán de aplicarse al apagarlo.
+La configuración de Cloudflare y del acceso está en [Cloudflare](cloudflare.md).
 
 ## Qué pueden administrar
 
@@ -15,31 +15,7 @@ La web está preparada para publicarse como sitio estático en Netlify y adminis
 - popups con imagen opcional;
 - fotografías y otros archivos subidos a `public/uploads`.
 
-## Activación inicial en Netlify
-
-Esta parte la realiza una sola vez la persona propietaria de las cuentas:
-
-1. Confirmar que el repositorio está en GitHub y que la rama de publicación es `main`.
-2. Crear una cuenta en Netlify y elegir **Add new project → Import an existing project**.
-3. Conectar el repositorio. Netlify leerá `netlify.toml`, ejecutará `npm run verify` y publicará `dist`.
-4. El proyecto usa la dirección confirmada `https://lead-unmsm.netlify.app` mediante `PUBLIC_SITE_URL`.
-5. Mantener `PUBLIC_PROTOTYPE=true` hasta aprobar los textos y la revisión final. Lanzar un nuevo deploy después de cualquier cambio de entorno.
-6. Configurar el acceso con GitHub, como se explica a continuación.
-
 ## Acceso de editores con GitHub
-
-### Configuración, una sola vez
-
-La hace la persona dueña del repositorio y del proyecto de Netlify:
-
-1. En GitHub, abrir **Settings → Developer settings → OAuth Apps → New OAuth App**.
-2. Completar el nombre (`Panel LEAD UNMSM`), la página principal (`https://lead-unmsm.netlify.app`) y el **Authorization callback URL**: `https://api.netlify.com/auth/done`.
-3. Registrar la aplicación, copiar el **Client ID** y generar un **Client secret**.
-4. En Netlify, abrir **Project configuration → Security → OAuth → Install provider**, elegir GitHub, pegar ambos valores y guardar.
-
-El secreto se pega solo en Netlify. No va en el repositorio, en un chat ni en un correo.
-
-### Dar acceso a un editor
 
 1. La persona crea una cuenta personal de GitHub con verificación en dos pasos. Conviene que active **Keep my email addresses private** en la configuración de correo.
 2. En el repositorio, abrir **Settings → Collaborators → Add people** e invitarla.
@@ -49,32 +25,18 @@ Cada persona usa su propia cuenta. Un colaborador puede escribir en todo el repo
 
 El repositorio es público: los borradores también se pueden ver en GitHub.
 
-Git Gateway e Identity ya no se usan: pueden desactivarse en Netlify cuando todos hayan entrado con GitHub.
-
-No guardar contraseñas, tokens de Netlify ni accesos de GitHub dentro del repositorio.
+No guardar contraseñas, tokens ni accesos dentro del repositorio.
 
 ## Flujo editorial
 
 1. El editor entra en `/admin/` con GitHub.
 2. Crea o modifica contenido. Portada, Eventos y Noticias muestran una vista previa con el diseño de la web.
 3. Al guardar queda un **borrador**: un pull request en GitHub que no cambia la web.
-4. Otra persona lo revisa, lo pasa a **listo** y lo publica. El panel fusiona el cambio en `main` y Netlify reconstruye la web.
+4. Otra persona lo revisa, lo pasa a **listo** y lo publica. El panel fusiona el cambio en `main` y Cloudflare reconstruye la web.
 
-Los borradores no consumen créditos de despliegue; cada publicación sí.
+## Formulario de contacto
 
-Conviene agrupar correcciones relacionadas en una publicación. El plan Free usa un límite mensual de créditos y cada despliegue de producción consume créditos.
-
-## Entrega del formulario de contacto
-
-El formulario compartido por Inicio y Alianzas se detecta automáticamente durante el deploy porque usa Netlify Forms; no requiere un backend propio. Después del primer despliegue que incluya el formulario:
-
-1. Entrar al proyecto en Netlify y abrir **Forms**.
-2. Seleccionar `contacto-lead-unmsm`.
-3. Abrir **Form notifications → Add notification → Email notification**.
-4. Configurar `leadunmsm@gmail.com` como destinatario y guardar.
-5. Enviar un mensaje de prueba desde el dominio publicado y confirmar recepción y carpeta de spam.
-
-Los asuntos se editan desde **Alianzas → Formulario de contacto**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
+**Escríbenos**, en Inicio y Alianzas, abre un formulario de Google. Su enlace se cambia desde **Alianzas → Formulario de contacto**; las preguntas y los avisos por correo, en Google Forms. Sin enlace, la web ofrece Instagram y LinkedIn.
 
 ## Organización del panel
 
@@ -118,8 +80,8 @@ Los eventos admiten hora de inicio y fin (hora de Lima) y pasan solos a “final
 La propiedad debe quedar en cuentas institucionales o transferibles. Registrar fuera de Git:
 
 - propietario de la organización o repositorio de GitHub;
-- propietario del equipo y proyecto de Netlify;
+- propietario de la cuenta de Cloudflare y de la GitHub App;
 - editores agregados como colaboradores en GitHub;
 - correo de recuperación y proceso de relevo anual.
 
-Referencias oficiales: [subdominio de Netlify](https://docs.netlify.com/manage/domains/domains-fundamentals/understand-domains/), [proveedores OAuth](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/) y [Sveltia con GitHub](https://sveltiacms.app/en/docs/backends/github).
+Referencia oficial: [Sveltia con GitHub](https://sveltiacms.app/en/docs/backends/github).

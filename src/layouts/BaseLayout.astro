@@ -13,7 +13,6 @@ interface Props {
   title?: string;
   description?: string;
   showContact?: boolean;
-  noIndex?: boolean;
   type?: 'website' | 'article';
   image?: { imageSrc?: string; imageAlt?: string };
 }
@@ -22,7 +21,6 @@ const {
   title = siteConfig.name,
   description = siteConfig.description,
   showContact = false,
-  noIndex = false,
   type = 'website',
   image,
 } = Astro.props;
@@ -36,7 +34,7 @@ const metadata = buildPageMetadata({
   pathname: Astro.url.pathname,
   socialImagePath: ownImage?.imageSrc ?? siteConfig.socialImage.path,
 });
-const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && !noIndex;
+const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype;
 ---
 
 <!doctype html>

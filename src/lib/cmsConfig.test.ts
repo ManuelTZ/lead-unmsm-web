@@ -28,13 +28,11 @@ const optionValues = (path: string) =>
   );
 
 describe('acceso al panel', () => {
-  it('conecta con GitHub usando el permiso mínimo', () => {
+  it('conecta con el repositorio en GitHub', () => {
     expect(config.backend).toEqual({
       name: 'github',
       repo: 'ManuelTZ/lead-unmsm-web',
       branch: 'main',
-      site_domain: 'lead-unmsm.netlify.app',
-      auth_scope: 'public_repo',
       auth_methods: ['oauth'],
     });
   });
@@ -173,7 +171,7 @@ describe('contenido editable', () => {
       'backgroundVideo',
       'animationEnabled',
     ]);
-    expect(names(entry('contact'))).toEqual(['title', 'introduction', 'formUrl', 'subjects']);
+    expect(names(entry('contact'))).toEqual(['title', 'introduction', 'formUrl']);
     const formUrl = new RegExp(field('contact.formUrl').pattern[0]);
     expect(formUrl.test('')).toBe(true);
     expect(formUrl.test('https://forms.gle/abc123')).toBe(true);
@@ -349,14 +347,5 @@ describe('contenido editable', () => {
 describe('publicación', () => {
   it('deja que el panel escriba su JSON sin bloquear el control de formato', () => {
     expect(read('.prettierignore')).toContain('content/**/*.json');
-  });
-
-  it('configura un build verificable y publicable en Netlify', () => {
-    const netlify = read('netlify.toml');
-
-    expect(netlify).toContain('command = "npm run verify"');
-    expect(netlify).toContain('publish = "dist"');
-    expect(netlify).toContain('PUBLIC_SITE_URL = "https://lead-unmsm.netlify.app"');
-    expect(netlify).toContain('PUBLIC_PROTOTYPE = "true"');
   });
 });

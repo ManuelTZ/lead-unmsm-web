@@ -13,7 +13,6 @@ describe('seguridad y entorno de despliegue', () => {
   });
 
   it('publica cabeceras de seguridad en todo el sitio', () => {
-    // Netlify y Cloudflare leen el mismo archivo.
     const headers = read('public/_headers');
 
     expect(headers).toMatch(/^\/\*$/m);
@@ -23,7 +22,6 @@ describe('seguridad y entorno de despliegue', () => {
     expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
     expect(headers).toMatch(/^\/admin\/\*$/m);
     expect(headers).toContain('Cache-Control: no-store');
-    expect(read('netlify.toml')).not.toContain('[[headers]]');
   });
 
   it('publica en Cloudflare los archivos del build y reserva las rutas de acceso', () => {
@@ -43,17 +41,13 @@ describe('seguridad y entorno de despliegue', () => {
     expect(read('package.json')).toMatch(/wrangler@\d+\.\d+\.\d+ deploy/);
   });
 
-  it('el panel entra por Netlify o por la propia web según dónde esté publicado', () => {
+  it('el panel entra por la propia web', () => {
     const panel = read('public/admin/panel.js');
 
-    expect(panel).toContain("endsWith('.netlify.app')");
     expect(panel).toContain('base_url: window.location.origin');
   });
 
-  it('usa la misma versión de Node en Netlify y en CI', () => {
-    const version = read('.nvmrc').trim();
-
-    expect(read('netlify.toml')).toContain(`NODE_VERSION = "${version}"`);
+  it('usa en CI la versión de Node del proyecto', () => {
     expect(read('.github/workflows/ci.yml')).toContain('node-version-file: .nvmrc');
   });
 

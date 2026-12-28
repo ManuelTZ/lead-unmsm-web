@@ -3,10 +3,6 @@ backend:
   name: github
   repo: ManuelTZ/lead-unmsm-web
   branch: main
-  # Proyecto de Netlify que guarda la OAuth App; permite entrar también desde vistas previas.
-  site_domain: lead-unmsm.netlify.app
-  # Permiso mínimo mientras el repositorio sea público. Si pasa a privado, usar "repo".
-  auth_scope: public_repo
   auth_methods:
     - oauth
 publish_mode:
@@ -17,7 +13,6 @@ publish_mode:
 app_title: Panel LEAD UNMSM
 logo:
   src: /brand/lead-mark.png
-site_url: https://lead-unmsm.netlify.app
 # Colores y letra de src/styles/global.css.
 theme:
   colors:
@@ -522,18 +517,6 @@ collection_groups:
               - '^$|^https://(forms\.gle/\w+|docs\.google\.com/forms/d/e/[\w-]+/viewform(\?.*)?)$'
               - Pega el enlace de «Enviar» en Google Forms, no el de la página donde lo editas.
             hint: La web mostrará un botón que abre este formulario.
-          - label: Asuntos disponibles
-            name: subjects
-            widget: list
-            hint: Solo se usan si no hay un formulario de Google. En ese caso, los asuntos se editan en Google.
-            required: true
-            min: 1
-            field:
-              label: Asunto
-              name: subject
-              widget: string
-              required: true
-            label_singular: Asunto
         icon: mail
   - name: todo
     label: Todo el sitio

@@ -96,15 +96,10 @@ CMS.registerPreviewTemplate('events', EventPreview);
 CMS.registerPreviewTemplate('news', NewsPreview);
 CMS.registerCustomPage({ id: 'ayuda', label: 'Ayuda', icon: 'help', url: '/admin/ayuda.html' });
 
-// En Netlify el acceso lo resuelve Netlify; en Cloudflare, la propia web (worker/index.ts).
-const inNetlify = window.location.hostname.endsWith('.netlify.app');
-CMS.init(
-  inNetlify
-    ? {}
-    : {
-        config: {
-          site_url: window.location.origin,
-          backend: { base_url: window.location.origin, auth_endpoint: 'auth' },
-        },
-      },
-);
+// El acceso lo resuelve la propia web (worker/index.ts), en la dirección donde esté publicada.
+CMS.init({
+  config: {
+    site_url: window.location.origin,
+    backend: { base_url: window.location.origin, auth_endpoint: 'auth' },
+  },
+});

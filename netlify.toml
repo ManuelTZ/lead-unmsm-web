@@ -1,8 +1,0 @@
-[build]
-  command = "npm run verify"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "22"
-  PUBLIC_SITE_URL = "https://lead-unmsm.netlify.app"
-  PUBLIC_PROTOTYPE = "true"

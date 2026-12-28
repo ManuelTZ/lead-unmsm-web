@@ -108,6 +108,7 @@ Se entra al panel desde la dirección principal. Si cambia, por ejemplo al conec
 | ---------------------------------------- | --------------------------------------------------------------- |
 | Contáctanos muestra Instagram y LinkedIn | Aún no se guardó el enlace del formulario de Google             |
 | Faltan las claves de GitHub              | Los dos secretos del paso 3 no están guardados                  |
+| GitHub rechazó las claves                | El Client secret está mal copiado o es de otra aplicación       |
 | `redirect_uri` no coincide               | La Callback URL no es idéntica a la dirección usada             |
 | El inicio de sesión venció               | Pasaron más de 10 minutos o el navegador bloquea las cookies    |
 | No tienes acceso al repositorio          | La persona no es colaboradora o la aplicación no está instalada |

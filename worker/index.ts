@@ -12,6 +12,7 @@ interface Env {
 interface TokenResponse {
   access_token?: string;
   refresh_token?: string;
+  error?: string;
 }
 
 const cookieName = '__Host-panel-acceso';
@@ -22,8 +23,13 @@ const errors = {
   MISCONFIGURED_CLIENT: 'Faltan las claves de GitHub en Cloudflare.',
   AUTH_CODE_REQUEST_FAILED: 'GitHub no autorizó el acceso. Inténtalo de nuevo.',
   CSRF_DETECTED: 'El inicio de sesión venció. Cierra esta ventana e inténtalo de nuevo.',
+  INCORRECT_CREDENTIALS:
+    'GitHub rechazó las claves. Revisa GITHUB_CLIENT_SECRET en Cloudflare: genera otro secreto y vuelve a pegarlo.',
   TOKEN_REQUEST_FAILED: 'GitHub no entregó el acceso. Inténtalo de nuevo.',
 };
+
+/** Respuesta de GitHub cuando el secreto no corresponde a la aplicación. */
+const wrongCredentials = 'incorrect_client_credentials';
 
 const base64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
@@ -134,6 +140,7 @@ async function finishSignIn(request: Request, url: URL, env: Env): Promise<Respo
     code_verifier: verifier,
     redirect_uri: `${url.origin}/callback`,
   }).catch((): TokenResponse => ({}));
+  if (token.error === wrongCredentials) return fail('INCORRECT_CREDENTIALS');
   if (!token.access_token) return fail('TOKEN_REQUEST_FAILED');
 
   return popupPage('success', { token: token.access_token, refreshToken: token.refresh_token });
@@ -154,19 +161,25 @@ async function renewAccess(request: Request, url: URL, env: Env): Promise<Respon
   }).catch(() => null);
   // Un fallo de red es pasajero: el panel lo reintenta sin cerrar la sesión.
   if (!token) return json({ error: 'token_request_failed' }, 502);
+  if (token.error === wrongCredentials) return json({ error: wrongCredentials }, 500);
   if (!token.access_token) return json({ error: 'invalid_grant' }, 401);
 
   return json({ access_token: token.access_token, refresh_token: token.refresh_token });
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, settings: Env): Promise<Response> {
+    const env = {
+      ...settings,
+      GITHUB_CLIENT_ID: settings.GITHUB_CLIENT_ID?.trim(),
+      GITHUB_CLIENT_SECRET: settings.GITHUB_CLIENT_SECRET?.trim(),
+    };
     const url = new URL(request.url);
     const route = `${request.method} ${url.pathname}`;
 
     if (route === 'GET /auth') return startSignIn(url, env);
     if (route === 'POST /auth') return renewAccess(request, url, env);
     if (route === 'GET /callback') return finishSignIn(request, url, env);
-    return env.ASSETS.fetch(request);
+    return settings.ASSETS.fetch(request);
   },
 };

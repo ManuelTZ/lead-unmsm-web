@@ -98,6 +98,44 @@ describe('regreso desde GitHub', () => {
   });
 });
 
+describe('claves incorrectas', () => {
+  const rejected = { error: 'incorrect_client_credentials' };
+
+  it('distingue un secreto equivocado de un código vencido', async () => {
+    const { target, pair } = await signIn();
+    mockGitHub(rejected);
+    const state = target.searchParams.get('state');
+    const response = await get(`/callback?code=abc&state=${state}`, { Cookie: pair });
+    expect(await response.text()).toContain('GitHub rechazó las claves');
+  });
+
+  it('no cierra la sesión del editor al renovar', async () => {
+    mockGitHub(rejected);
+    const response = await worker.fetch(
+      new Request(`${origin}/auth`, {
+        method: 'POST',
+        headers: { Origin: origin },
+        body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: 'renovacion' }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'incorrect_client_credentials' });
+  });
+
+  it('ignora espacios o saltos de línea copiados con las claves', async () => {
+    const github = mockGitHub({ access_token: 'acceso' });
+    const { target, pair } = await signIn();
+    const spaced = { ...env, GITHUB_CLIENT_ID: ' cliente\n', GITHUB_CLIENT_SECRET: 'secreto\n' };
+    await get(
+      `/callback?code=abc&state=${target.searchParams.get('state')}`,
+      { Cookie: pair },
+      spaced,
+    );
+    expect(sentBody(github)).toMatchObject({ client_id: 'cliente', client_secret: 'secreto' });
+  });
+});
+
 describe('renovación del acceso', () => {
   const renew = (requestOrigin: string | undefined, body: unknown) =>
     worker.fetch(

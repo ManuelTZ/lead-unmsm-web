@@ -1,0 +1,112 @@
+---
+import { getInitials } from '@/lib/initials';
+import type { Member } from '@/models/content';
+
+interface Props {
+  member: Member;
+  featured?: boolean;
+}
+
+const { member, featured = false } = Astro.props;
+---
+
+<article class:list={['member-card', { featured }]} data-member>
+  {
+    member.imageSrc ? (
+      <img
+        src={member.imageSrc}
+        alt={`Fotografía de ${member.name}`}
+        width="640"
+        height="640"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="member-monogram" aria-hidden="true">
+        {getInitials(member.name)}
+      </div>
+    )
+  }
+  <div class="member-copy">
+    <p class="member-role">{member.roleLabel ?? (featured ? 'Dirección' : 'Integrante')}</p>
+    <h3>{member.name}</h3>
+    <p class="member-term">Gestión {member.term}</p>
+    {member.bio && <p class="member-bio">{member.bio}</p>}
+    {
+      member.linkedinUrl && (
+        <a
+          href={member.linkedinUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Ver perfil de ${member.name} en LinkedIn`}
+        >
+          Ver perfil en LinkedIn
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .member-card {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+  img,
+  .member-monogram {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--graphite);
+  }
+  .member-monogram {
+    display: grid;
+    place-items: center;
+    background: var(--graphite);
+    color: var(--rose-soft);
+    font-size: 4rem;
+    font-stretch: 116%;
+    font-weight: 720;
+    letter-spacing: -0.03em;
+  }
+
+  h3 {
+    margin-top: 2px;
+    font-size: 1.4rem;
+    font-weight: 680;
+    line-height: 1.12;
+  }
+  p {
+    margin: 0;
+    color: var(--mist);
+  }
+  .member-role {
+    color: var(--rose-soft);
+    font-weight: 650;
+  }
+  .member-bio {
+    max-width: 56ch;
+    margin-top: 14px;
+    color: var(--white);
+  }
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 6px;
+    font-weight: 600;
+    text-underline-offset: 5px;
+  }
+  @media (min-width: 640px) {
+    .featured {
+      grid-template-columns: minmax(200px, 4fr) minmax(0, 7fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+    }
+    .featured h3 {
+      font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    }
+  }
+</style>

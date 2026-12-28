@@ -19,13 +19,15 @@ npm run test:e2e
 npm run verify
 ```
 
+`npm run test:e2e` compila y prueba dos versiones: la real (`tests/e2e`) y otra con contenido de ejemplo (`tests/e2e-fixture`). Para usar un Chrome ya instalado, define `PLAYWRIGHT_CHANNEL=chrome`.
+
 ## Casos críticos
 
 - la home carga sin JS roto.
 - navegación funciona con teclado.
 - formulario de inscripción no muestra un enlace inválido.
 - countdown no muestra NaN.
-- el formulario de contacto solo aparece en Inicio.
+- el formulario de contacto aparece en Inicio y Alianzas.
 - rutas de detalle existen para eventos/noticias.
 - cambios visuales no eliminan contenido ni CTAs.
 

@@ -22,3 +22,11 @@ export function normalizeGoogleFormsUrl(value?: string): string {
 
   return normalized;
 }
+
+export function normalizeLinkedInUrl(value: unknown): string {
+  const normalized = typeof value === 'string' ? normalizePublicUrl(value) : '';
+  if (!normalized) return '';
+
+  const { hostname } = new URL(normalized);
+  return hostname === 'linkedin.com' || hostname.endsWith('.linkedin.com') ? normalized : '';
+}

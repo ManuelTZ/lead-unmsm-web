@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "aviso-ejemplo",
+      "enabled": true,
+      "path": "/alianzas",
+      "title": "Aviso de ejemplo",
+      "message": "Mensaje de ejemplo.",
+      "actionLabel": "Ir a contacto",
+      "actionUrl": "/alianzas#contacto",
+      "delaySeconds": 0
+    }
+  ]
+}

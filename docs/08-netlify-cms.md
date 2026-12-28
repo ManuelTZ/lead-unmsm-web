@@ -9,7 +9,7 @@ La web está preparada para publicarse como sitio estático en Netlify y adminis
 - portada;
 - eventos y enlaces de inscripción;
 - noticias;
-- integrantes y alianzas;
+- estructura ejecutiva, pilares, integrantes y alianzas;
 - popups con imagen opcional;
 - fotografías y otros archivos subidos a `public/uploads`.
 
@@ -39,7 +39,7 @@ Conviene agrupar correcciones relacionadas en una publicación. El plan Free usa
 
 ## Entrega del formulario de contacto
 
-El formulario de Inicio se detecta automáticamente durante el deploy porque usa Netlify Forms; no requiere un backend propio. Después del primer despliegue que incluya el formulario:
+El formulario compartido por Inicio y Alianzas se detecta automáticamente durante el deploy porque usa Netlify Forms; no requiere un backend propio. Después del primer despliegue que incluya el formulario:
 
 1. Entrar al proyecto en Netlify y abrir **Forms**.
 2. Seleccionar `contacto-lead-unmsm`.
@@ -47,11 +47,15 @@ El formulario de Inicio se detecta automáticamente durante el deploy porque usa
 4. Configurar `leadunmsm@gmail.com` como destinatario y guardar.
 5. Enviar un mensaje de prueba desde el dominio publicado y confirmar recepción y carpeta de spam.
 
-Los asuntos se editan desde **Contenido institucional → Contáctanos — solo Inicio**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
+Los asuntos se editan desde **Contenido institucional → Contáctanos — Inicio y Alianzas**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
 
 ## Organización del panel
 
 El panel usa los mismos nombres principales que la web y añade iconos para reconocer Inicio, Eventos, Noticias, Nosotros, Alianzas, Contacto y Popups. En **Inicio → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse. Los tipos disponibles reutilizan los datos oficiales de Eventos, Noticias y Equipo, por lo que no duplican contenido. Métricas y Prensa no aparecen como opciones editoriales mientras no tengan una correspondencia confiable con la vista pública.
+
+La estructura de **Nosotros** se administra mediante dos colecciones: **Pilares** y **Equipo**. Cada integrante define su cargo, periodo, orden y, cuando corresponde, el pilar al que pertenece. Presidencia, Vicepresidencia y Chief of Staff se dejan sin pilar y debe existir una sola persona activa en cada cargo; las direcciones e integrantes seleccionan uno. En el periodo se escribe solo el año o rango porque la web añade la palabra “Gestión”. Los eventos pueden asociarse con uno o varios pilares, y esa única relación alimenta tanto la agenda general como las páginas de cada pilar; si no se selecciona ninguno, el evento se considera institucional. Un registro histórico no debe borrarse: se desactiva para conservar el relevo anual sin mostrarlo como equipo vigente.
+
+Los eventos admiten hora de inicio y fin (hora de Lima) y pasan solos a “finalizado” al terminar su fecha. Si una entrada publicada no aparece en la web, busca `[contenido]` en el registro del deploy: indica el archivo y los campos por corregir.
 
 ## Antes del lanzamiento indexable
 

@@ -1,39 +1,42 @@
 ---
 import EventCard from '@/components/EventCard.astro';
 import NewsCard from '@/components/NewsCard.astro';
+import PillarCard from '@/components/PillarCard.astro';
+import FollowLinks from '@/components/FollowLinks.astro';
+import { selectUpcomingEvents } from '@/data/eventAgenda';
 import type { HomeSection } from '@/data/home';
-import type { LeadEvent, Member, NewsArticle } from '@/models/content';
+import { getEventPillars } from '@/data/organization';
+import type { LeadEvent, NewsArticle, Pillar } from '@/models/content';
 
 interface Props {
   sections: HomeSection[];
   events: LeadEvent[];
   news: NewsArticle[];
-  members: Member[];
+  pillars: Pillar[];
 }
 
-const { sections, events, news, members } = Astro.props;
+const { sections, events, news, pillars } = Astro.props;
 const visibleSections = sections.filter((section) => section.enabled);
-const upcomingEvents = events
-  .filter((event) => event.status === 'upcoming')
-  .sort((left, right) => left.date.localeCompare(right.date))
-  .slice(0, 3);
-const latestNews = [...news]
-  .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt))
-  .slice(0, 3);
-const featuredMembers = members.slice(0, 3);
+const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.order - b.order);
+const upcomingEvents = selectUpcomingEvents(events).slice(0, 3);
+const latestNews = news.slice(0, 3);
 ---
 
 {
-  visibleSections.map((section, index) => (
+  visibleSections.map((section) => (
     <section
-      class:list={['home-section', 'section', { toned: index % 2 === 0 }]}
+      class="section home-section"
       data-home-section={section.sectionType}
       aria-labelledby={`home-${section.sectionType}-title`}
     >
-      <div class="container">
+      <div
+        class:list={[
+          'container',
+          ['news', 'alliances'].includes(section.sectionType) ? 'stacked' : 'split',
+        ]}
+      >
         <div class="section-heading">
           <div>
-            <p class="eyebrow">{section.eyebrow}</p>
             <h2 class="section-title" id={`home-${section.sectionType}-title`}>
               {section.title}
             </h2>
@@ -49,157 +52,82 @@ const featuredMembers = members.slice(0, 3);
               Ver todas las noticias
             </a>
           )}
+          {section.sectionType === 'alliances' && (
+            <a class="button button-primary" href="/alianzas">
+              Explorar alianzas
+            </a>
+          )}
           {section.sectionType === 'team' && (
             <a class="button button-secondary" href="/nosotros">
-              Conocer al equipo
+              Conocer la estructura
             </a>
           )}
         </div>
 
         {section.sectionType === 'events' && (
-          <div class="grid grid-3 content-grid">
-            {upcomingEvents.length > 0 ? (
-              upcomingEvents.map((event) => <EventCard event={event} />)
-            ) : (
-              <p class="card muted empty-card">Actualmente no hay eventos próximos publicados.</p>
-            )}
+          <div data-upcoming-events>
+            {upcomingEvents.map((event) => (
+              <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+            ))}
+            <div class="empty" data-upcoming-empty hidden={upcomingEvents.length > 0}>
+              <p>No hay eventos próximos por ahora. Síguenos para enterarte del siguiente.</p>
+              <FollowLinks />
+            </div>
           </div>
         )}
 
         {section.sectionType === 'news' && (
-          <div class="grid grid-3 content-grid">
+          <div class:list={{ 'news-grid': latestNews.length > 0 }}>
             {latestNews.length > 0 ? (
               latestNews.map((article) => <NewsCard article={article} />)
             ) : (
-              <p class="card muted empty-card">Todavía no hay noticias publicadas.</p>
+              <p class="empty">Todavía no hay noticias publicadas.</p>
             )}
           </div>
         )}
 
         {section.sectionType === 'team' && (
-          <div class="grid grid-3 content-grid">
-            {featuredMembers.length > 0 ? (
-              featuredMembers.map((member) => (
-                <article class="card member-card">
-                  {member.imageSrc && (
-                    <img
-                      src={member.imageSrc}
-                      alt={`Fotografía de ${member.name}`}
-                      width="600"
-                      height="600"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <div class="member-copy">
-                    {member.area && <span class="tag">{member.area}</span>}
-                    <h3>{member.name}</h3>
-                    <p>{member.role}</p>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p class="card muted empty-card">
-                El equipo se publicará cuando existan datos oficiales.
-              </p>
-            )}
+          <div class="pillar-list">
+            {activePillars.map((pillar) => (
+              <PillarCard pillar={pillar} variant="compact" />
+            ))}
           </div>
-        )}
-
-        {section.sectionType === 'alliances' && (
-          <a class="feature-link card" href="/alianzas">
-            <span>Explorar alianzas</span>
-            <span aria-hidden="true">→</span>
-          </a>
         )}
       </div>
     </section>
   ))
 }
 
+<script>
+  import { archiveFinishedEvents } from '@/lib/eventFreshness';
+
+  archiveFinishedEvents();
+</script>
+
 <style>
-  .home-section {
-    border-top: 1px solid var(--ink-800);
+  .home-section + .home-section {
+    padding-top: 0;
   }
-
-  .toned {
-    background: #0c0c10;
+  .section-heading .button {
+    margin-top: 28px;
   }
-
-  .section-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 28px;
+  .stacked {
+    display: grid;
+    gap: 44px;
   }
-
-  .section-heading > div {
-    max-width: 760px;
+  .empty {
+    margin: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   }
-
-  .content-grid {
-    margin-top: 32px;
-  }
-
-  .empty-card {
-    grid-column: 1 / -1;
+  .empty > p {
+    max-width: 34ch;
     margin: 0;
   }
-
-  .member-card {
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .member-card img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    background: var(--ink-800);
-  }
-
-  .member-copy {
-    padding: 22px;
-  }
-
-  .member-copy h3 {
-    margin: 14px 0 2px;
-    font-size: 1.4rem;
-  }
-
-  .member-copy p {
-    margin: 0;
-    color: var(--rose-300);
-    font-weight: 800;
-  }
-
-  .feature-link {
-    display: flex;
-    min-height: 132px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin-top: 32px;
-    color: var(--white);
-    text-decoration: none;
-    font-size: clamp(1.2rem, 3vw, 1.8rem);
-    font-weight: 850;
-  }
-
-  .feature-link:hover {
-    border-color: var(--rose-500);
-    color: var(--rose-200);
-  }
-
-  @media (max-width: 760px) {
-    .section-heading {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .section-heading .button {
-      align-self: flex-start;
-    }
+  .news-grid {
+    display: grid;
+    gap: 48px clamp(24px, 3vw, 40px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   }
 </style>

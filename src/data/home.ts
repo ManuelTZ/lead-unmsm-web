@@ -15,7 +15,6 @@ export type HomeSectionType = 'events' | 'news' | 'team' | 'alliances';
 export interface HomeSection {
   sectionType: HomeSectionType;
   enabled: boolean;
-  eyebrow: string;
   title: string;
   introduction: string;
 }
@@ -51,7 +50,6 @@ const isHomeSection = (value: unknown): value is HomeSection => {
   return (
     homeSectionTypes.has(section.sectionType as HomeSectionType) &&
     typeof section.enabled === 'boolean' &&
-    isNonEmptyString(section.eyebrow) &&
     isNonEmptyString(section.title) &&
     isNonEmptyString(section.introduction)
   );

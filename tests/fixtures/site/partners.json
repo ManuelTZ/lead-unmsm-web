@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "name": "Aliado Ejemplo",
+      "url": "https://example.com"
+    },
+    {
+      "name": "Aliado sin web",
+      "url": ""
+    }
+  ]
+}

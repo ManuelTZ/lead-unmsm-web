@@ -22,10 +22,6 @@ export const siteConfig = {
     ? normalizeGoogleFormsUrl(content.application.formUrl) ||
       normalizeGoogleFormsUrl(import.meta.env.PUBLIC_APPLICATION_FORM_URL)
     : '',
-  contactFormUrl: editablePublicUrl(
-    content.contactFormUrl,
-    import.meta.env.PUBLIC_CONTACT_FORM_URL,
-  ),
   leadPeruUrl: normalizePublicUrl(content.leadPeruUrl),
   applicationDeadline: applicationOpen
     ? content.application.deadline || import.meta.env.PUBLIC_APPLICATION_DEADLINE || ''

@@ -1,0 +1,14 @@
+{
+  "title": "Evento cercano",
+  "date": "2099-01-20",
+  "startTime": "18:00",
+  "endTime": "20:00",
+  "mode": "Virtual",
+  "location": "Zoom",
+  "excerpt": "Actividad de ejemplo para pruebas.",
+  "status": "upcoming",
+  "pillarSlugs": ["marketing"],
+  "registrationUrl": "https://forms.gle/evento-ejemplo",
+  "imageSrc": "/brand/lead-mark.png",
+  "imageAlt": "Isotipo de LEAD UNMSM"
+}

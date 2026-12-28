@@ -1,0 +1,50 @@
+---
+import type { LeadEvent } from '@/models/content';
+import { buildGoogleCalendarUrl } from '@/lib/calendar';
+import { resolveEventRegistrationUrl } from '@/lib/eventRegistration';
+
+interface Props {
+  event: LeadEvent;
+}
+
+const { event } = Astro.props;
+const registrationUrl = resolveEventRegistrationUrl(event);
+---
+
+<div class="event-actions" data-event-actions>
+  {
+    registrationUrl && (
+      <a class="button button-primary" href={registrationUrl} target="_blank" rel="noreferrer">
+        Inscribirme
+      </a>
+    )
+  }
+  <a
+    class="button button-secondary"
+    href={buildGoogleCalendarUrl(event)}
+    target="_blank"
+    rel="noreferrer"
+  >
+    Agregar a Google Calendar
+  </a>
+  {!registrationUrl && <p class="muted">Todavía no hay un formulario de inscripción.</p>}
+</div>
+
+<style>
+  .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .event-actions p {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  @media (max-width: 560px) {
+    .event-actions .button {
+      width: 100%;
+    }
+  }
+</style>

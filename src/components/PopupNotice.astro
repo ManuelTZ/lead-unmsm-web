@@ -13,7 +13,7 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
 {
   popup && (
     <dialog
-      class="popup"
+      class="popup petal"
       aria-labelledby={`${popup.id}-title`}
       aria-describedby={`${popup.id}-message`}
       data-popup
@@ -21,7 +21,9 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
       data-popup-delay={popup.delaySeconds}
     >
       <button class="popup-close" type="button" aria-label="Cerrar aviso" data-popup-close>
-        <span aria-hidden="true">×</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
       {popup.imageSrc && popup.imageAlt && (
         <img
@@ -34,7 +36,6 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
           decoding="async"
         />
       )}
-      <p class="eyebrow">Aviso</p>
       <h2 id={`${popup.id}-title`}>{popup.title}</h2>
       <p id={`${popup.id}-message`}>{popup.message}</p>
       {popup.actionLabel && popup.actionUrl && (
@@ -72,7 +73,7 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
     };
 
     popup.querySelector('[data-popup-close]')?.addEventListener('click', () => popup.close());
-    popup.querySelector('[data-popup-action]')?.addEventListener('click', markDismissed);
+    popup.querySelector('[data-popup-action]')?.addEventListener('click', () => popup.close());
     popup.addEventListener('close', markDismissed);
 
     if (!wasDismissed) {
@@ -83,71 +84,59 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
 
 <style>
   .popup {
-    width: min(calc(100% - 32px), 560px);
-    border: 1px solid #6f2844;
-    border-radius: 18px;
-    padding: clamp(26px, 5vw, 42px);
-    background:
-      radial-gradient(circle at 100% 0%, rgba(232, 62, 120, 0.2), transparent 42%), var(--ink-900);
-    color: var(--white);
-    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.62);
+    width: min(calc(100% - 32px), 540px);
+    border: 0;
+    border-radius: 0;
+    padding: clamp(28px, 6vw, 48px);
   }
-
   .popup::backdrop {
-    background: rgba(4, 4, 7, 0.78);
-    backdrop-filter: blur(5px);
+    background: rgb(19 17 20 / 0.78);
   }
-
   .popup-close {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 12px;
+    right: 12px;
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 48px;
+    height: 48px;
     place-items: center;
-    border: 1px solid var(--ink-700);
+    border: 0;
     border-radius: 50%;
-    background: var(--ink-950);
-    color: var(--white);
+    background: var(--ink);
     cursor: pointer;
-    font-size: 1.6rem;
-    line-height: 1;
   }
-
+  .popup-close svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--white);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
   .popup-image {
     display: block;
     width: 100%;
     max-height: 280px;
-    margin-bottom: 26px;
-    border-radius: 12px;
+    margin-bottom: 28px;
     object-fit: cover;
-    background: var(--ink-950);
   }
-
   .popup h2 {
-    max-width: 440px;
-    margin: 0;
-    padding-right: 34px;
-    font-size: clamp(1.8rem, 5vw, 2.7rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
+    padding-right: 44px;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
   }
-
-  .popup p:not(.eyebrow) {
-    margin: 20px 0 24px;
-    color: #d0d0d6;
+  .popup p {
+    margin: 18px 0 28px;
   }
-
   @media (prefers-reduced-motion: no-preference) {
     .popup[open] {
       animation: popup-enter 180ms ease-out;
     }
   }
-
   @keyframes popup-enter {
     from {
-      transform: translateY(12px) scale(0.98);
+      transform: translateY(12px);
       opacity: 0;
     }
   }

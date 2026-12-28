@@ -1,0 +1,158 @@
+---
+import type { Pillar } from '@/models/content';
+import { buildStrands, getStrandColor } from '@/lib/strands';
+
+interface Props {
+  pillars: Pillar[];
+  animated?: boolean;
+}
+
+const { pillars, animated = false } = Astro.props;
+const { wide, narrow } = buildStrands(pillars.length);
+const colors = pillars.map(({ order }) => getStrandColor(order));
+---
+
+{
+  pillars.length > 0 && (
+    <nav
+      class:list={['strands', { animated }]}
+      aria-labelledby="strands-title"
+      data-strands
+      style={`--wide-row:${wide.rowHeight}px;--wide-drop:${wide.drop}px;--narrow-row:${narrow.rowHeight}px`}
+    >
+      <svg
+        class="wide"
+        viewBox={`0 0 1000 ${wide.height}`}
+        height={wide.height}
+        preserveAspectRatio="none"
+        fill="none"
+        stroke-width={wide.stroke}
+        aria-hidden="true"
+      >
+        {wide.paths.map((path, index) => (
+          <path d={path} stroke={colors[index]} vector-effect="non-scaling-stroke" data-strand />
+        ))}
+      </svg>
+      <svg
+        class="narrow"
+        width="100"
+        height={narrow.height}
+        fill="none"
+        stroke-width={narrow.stroke}
+        aria-hidden="true"
+      >
+        {narrow.paths.map((path, index) => (
+          <path d={path} stroke={colors[index]} />
+        ))}
+      </svg>
+      <p id="strands-title">Nuestros pilares</p>
+      <ul>
+        {pillars.map((pillar, index) => (
+          <li style={`--strand:${colors[index]}`}>
+            <a href={`/nosotros/pilares/${pillar.slug}`}>{pillar.name}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .strands {
+    position: relative;
+    margin-top: 128px;
+  }
+  svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .wide {
+    display: none;
+  }
+  p {
+    position: absolute;
+    bottom: 100%;
+    left: 78px;
+    margin: 0;
+    color: var(--mist);
+  }
+  ul {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    height: var(--narrow-row);
+    align-items: end;
+    padding: 0 0 20px 78px;
+    font-size: 1.125rem;
+    font-stretch: 112%;
+    font-weight: 650;
+    line-height: 1.1;
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+  a:hover {
+    color: var(--rose-soft);
+  }
+
+  @media (min-width: 900px) {
+    .strands {
+      position: absolute;
+      inset: auto 0 0;
+      margin: 0;
+      padding-bottom: var(--wide-drop);
+      pointer-events: none;
+    }
+    .wide {
+      display: block;
+      width: 100%;
+    }
+    .narrow {
+      display: none;
+    }
+    ul,
+    p {
+      margin-left: 69%;
+    }
+    p {
+      left: 0;
+    }
+    a {
+      height: var(--wide-row);
+      padding: 0 0 24px;
+      font-size: clamp(1.15rem, 1.75vw, 1.4rem);
+      pointer-events: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animated .wide {
+      animation: unroll 1500ms cubic-bezier(0.6, 0, 0.15, 1) both;
+    }
+    .animated .narrow {
+      animation: drop 1100ms cubic-bezier(0.6, 0, 0.15, 1) both;
+    }
+  }
+  @keyframes unroll {
+    from {
+      clip-path: inset(-40px 100% -40px -2000px);
+    }
+    to {
+      clip-path: inset(-40px -2000px -40px -2000px);
+    }
+  }
+  @keyframes drop {
+    from {
+      clip-path: inset(-2000px -2000px 100% -20px);
+    }
+    to {
+      clip-path: inset(-2000px -2000px -20px -20px);
+    }
+  }
+</style>

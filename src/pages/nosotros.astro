@@ -1,64 +1,95 @@
 ---
+import PillarCard from '@/components/PillarCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Member, MemberPositionType } from '@/models/content';
+import { getInitials } from '@/lib/initials';
 import { contentRepository } from '@/services/content/repository';
 
-const members = await contentRepository.listMembers();
+const [members, pillars] = await Promise.all([
+  contentRepository.listMembers(),
+  contentRepository.listPillars(),
+]);
+const activeMembers = members.filter(({ active }) => active);
+const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.order - b.order);
+const executiveSlots: Array<{ positionType: MemberPositionType; label: string }> = [
+  { positionType: 'president', label: 'Presidencia' },
+  { positionType: 'vice-president', label: 'Vicepresidencia' },
+  { positionType: 'chief-of-staff', label: 'Chief of Staff' },
+];
+const executives = executiveSlots.flatMap((slot) => {
+  const member = activeMembers.find(({ positionType }) => positionType === slot.positionType);
+  return member ? [{ ...slot, member }] : [];
+});
+const directorsByPillar = new Map<string, Member>();
+for (const member of activeMembers) {
+  if (
+    member.positionType === 'director' &&
+    member.pillarSlug &&
+    !directorsByPillar.has(member.pillarSlug)
+  ) {
+    directorsByPillar.set(member.pillarSlug, member);
+  }
+}
 ---
 
-<BaseLayout title="Nosotros">
-  <section class="section">
+<BaseLayout title="Nuestra comunidad">
+  <section class="page-head">
     <div class="container">
-      <p class="eyebrow">Institucional</p><h1 class="section-title">
-        LEAD UNMSM, con identidad propia.
-      </h1><p class="section-copy">
-        Esta página debe explicar propósito, áreas, leadership team e impacto usando datos y
-        fotografías oficiales.
+      <div>
+        <h1 class="page-title">Una comunidad que convierte potencial en impacto</h1>
+      </div>
+      <p class="section-copy">
+        Impulsamos a estudiantes de San Marcos a liderar con propósito, aprender en comunidad y
+        construir soluciones para su entorno.
       </p>
     </div>
   </section>
-  <section class="section toned">
-    <div class="container grid columns">
-      <div class="card">
-        <span class="tag">Propósito</span><h2>Conectar liderazgo y STEM.</h2><p class="muted">
-          Copy provisional. Validar misión y lenguaje con la dirección del chapter.
-        </p>
-      </div><div class="card">
-        <span class="tag">Equipo</span><h2>Leadership Team</h2><p class="muted">
-          Los perfiles del equipo se actualizan desde el panel editorial para facilitar el relevo
-          anual.
-        </p>
-      </div>
-    </div>
-  </section>
+
   {
-    members.length > 0 && (
-      <section class="section" aria-labelledby="team-title">
+    executives.length > 0 && (
+      <section
+        class="section executive-section"
+        aria-labelledby="executive-title"
+        data-executive-board
+      >
         <div class="container">
-          <p class="eyebrow">Nuestro equipo</p>
-          <h2 class="section-title" id="team-title">
-            Personas que impulsan LEAD UNMSM
-          </h2>
-          <div class="grid team-grid">
-            {members.map((member) => (
-              <article class="card member-card" data-member>
-                {member.imageSrc && (
+          <div class="intro">
+            <h2 class="section-title" id="executive-title">
+              Consejo Ejecutivo
+            </h2>
+            <p class="section-copy">
+              El equipo que articula la visión, la operación y la continuidad de LEAD UNMSM.
+            </p>
+          </div>
+          <div class="executive-grid">
+            {executives.map(({ positionType, label, member }) => (
+              <article class="executive-card" data-executive-slot={positionType} data-member>
+                {member.imageSrc ? (
                   <img
                     src={member.imageSrc}
                     alt={`Fotografía de ${member.name}`}
-                    width="600"
-                    height="600"
+                    width="640"
+                    height="640"
                     loading="lazy"
                     decoding="async"
                   />
+                ) : (
+                  <div class="member-monogram" aria-hidden="true">
+                    {getInitials(member.name)}
+                  </div>
                 )}
-                <div class="member-copy">
-                  {member.area && <span class="tag">{member.area}</span>}
+                <div class="executive-copy">
+                  <p class="member-role">{member.roleLabel ?? label}</p>
                   <h3>{member.name}</h3>
-                  <p class="role">{member.role}</p>
-                  {member.bio && <p class="muted">{member.bio}</p>}
+                  <p class="member-meta">Gestión {member.term}</p>
                   {member.linkedinUrl && (
-                    <a href={member.linkedinUrl} target="_blank" rel="noreferrer">
-                      Ver perfil en LinkedIn
+                    <a
+                      href={member.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`LinkedIn de ${member.name}`}
+                    >
+                      LinkedIn
                     </a>
                   )}
                 </div>
@@ -69,56 +100,101 @@ const members = await contentRepository.listMembers();
       </section>
     )
   }
+
+  <section class="section pillars-section" id="pilares" aria-labelledby="pillars-title">
+    <div class="container">
+      <div class="intro">
+        <div>
+          <h2 class="section-title" id="pillars-title">Nuestros pilares, un mismo propósito</h2>
+        </div>
+        <p class="section-copy">
+          Cada pilar reúne personas, iniciativas y eventos alrededor de una línea de impacto del
+          chapter.
+        </p>
+      </div>
+      <div class="pillar-list" data-pillar-grid>
+        {
+          activePillars.map((pillar) => (
+            <PillarCard pillar={pillar} director={directorsByPillar.get(pillar.slug)} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
 <style>
-  .toned {
-    background: #0c0c10;
-    border-block: 1px solid var(--ink-800);
+  .executive-section,
+  .pillars-section {
+    padding-top: 0;
   }
-  .columns {
-    grid-template-columns: 1fr 1fr;
-  }
-  .card h2 {
-    font-size: 2rem;
-    margin: 16px 0 8px;
-  }
-  .team-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 32px;
-  }
-  .member-card {
-    padding: 0;
+  .pillars-section {
     overflow: hidden;
   }
-  .member-card img {
+  .intro {
+    margin-bottom: clamp(36px, 5vw, 60px);
+  }
+  .executive-grid {
+    display: grid;
+    gap: 48px clamp(24px, 4vw, 56px);
+  }
+  .executive-card {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+  .executive-card img,
+  .member-monogram {
     display: block;
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: var(--ink-800);
+    background: var(--graphite);
   }
-  .member-copy {
-    padding: 24px;
+  .member-monogram {
+    display: grid;
+    place-items: center;
+    background: var(--graphite);
+    color: var(--rose-soft);
+    font-size: 4rem;
+    font-stretch: 116%;
+    font-weight: 720;
+    letter-spacing: -0.03em;
   }
-  .member-copy h3 {
-    margin: 14px 0 4px;
-    font-size: 1.45rem;
-  }
-  .member-copy .role {
+
+  .executive-copy p {
     margin: 0;
-    color: var(--rose-300);
-    font-weight: 800;
+    color: var(--mist);
   }
-  .member-copy a {
-    display: inline-block;
-    margin-top: 8px;
-    color: var(--rose-300);
-    font-weight: 800;
+  .executive-copy .member-role {
+    color: var(--rose-soft);
+    font-weight: 650;
   }
-  @media (max-width: 720px) {
-    .columns,
-    .team-grid {
-      grid-template-columns: 1fr;
+  h3 {
+    margin-top: 2px;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .executive-copy a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 600;
+    text-underline-offset: 5px;
+  }
+  @media (min-width: 700px) {
+    .executive-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-executive-slot='president'] {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: inherit;
+      align-items: end;
+    }
+    [data-executive-slot='president'] h3 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
     }
   }
 </style>

@@ -1,0 +1,7 @@
+{
+  "name": "Impacto Comunitario",
+  "summary": "Convierte las capacidades del chapter en iniciativas responsables al servicio de la comunidad.",
+  "icon": "community",
+  "order": 5,
+  "active": true
+}

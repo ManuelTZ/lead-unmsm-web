@@ -2,14 +2,15 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Página no encontrada"
-  ><section class="section">
+<BaseLayout title="Página no encontrada">
+  <section class="page-head">
     <div class="container">
-      <p class="eyebrow">404</p><h1 class="section-title">Esta ruta no existe.</h1><p
-        class="section-copy"
-      >
-        Vuelve al inicio o revisa la navegación principal.
-      </p><a class="button button-primary" href="/">Ir al inicio</a>
+      <h1 class="page-title">Esta ruta no existe.</h1>
+      <p class="section-copy">Puede que el enlace haya cambiado o esté incompleto.</p>
+      <div class="actions">
+        <a class="button button-primary" href="/">Ir al inicio</a>
+        <a class="button button-secondary" href="/eventos">Ver eventos</a>
+      </div>
     </div>
-  </section></BaseLayout
->
+  </section>
+</BaseLayout>

@@ -1,27 +1,35 @@
-# 04 — Sistema visual inicial (pre UX/UI final)
+# 04 — Sistema visual
 
-Este sistema es deliberadamente simple. La Fase 7 puede cambiar detalles sin romper las funciones.
+La fuente de verdad es `src/styles/global.css`. La razón de cada elección está en ADR-037.
 
-## Paleta
+## Idea
 
-- `ink-950`: `#08080B` — fondo principal.
-- `ink-900`: `#111116` — superficies.
-- `ink-800`: `#1B1B22` — bordes/superficies elevadas.
-- `rose-500`: `#E83E78` — acción principal.
-- `rose-700`: `#A6164F` — estados profundos.
-- `rose-200`: `#F7B8CF` — detalles suaves.
-- `white`: `#F7F7F8` — texto principal.
-- `muted`: `#A7A7B0` — texto secundario.
+Una cinta, seis hilos: cada pilar tiene un hilo con color propio (`src/lib/strands.ts`). Es el único recurso expresivo; todo lo demás se mantiene quieto.
 
-## Reglas
+## Color
 
-- Nada de degradados como elemento dominante.
-- Rosa reservado para CTA, links activos, tags y pequeños acentos.
-- Cards con borde sutil, no sombras grandes.
-- Radios moderados (10–16 px), no todo en píldoras.
-- Motion solo para menú, focus/hover y feedback de interacción.
-- Imágenes finales: propias de LEAD UNMSM o prensa/autorizadas.
+| Token         | Valor     | Uso                                                |
+| ------------- | --------- | -------------------------------------------------- |
+| `--carbon`    | `#1B191C` | Fondo                                              |
+| `--graphite`  | `#272428` | Imágenes sin cargar, monogramas y avisos           |
+| `--line`      | `#4A454C` | Separadores y borde de botones                     |
+| `--mist`      | `#C2BAC3` | Texto secundario                                   |
+| `--rose`      | `#EE3F78` | Acción principal, fechas y página actual           |
+| `--rose-soft` | `#FF94B5` | Texto rosa pequeño y estados al pasar el cursor    |
+| `--petal`     | `#FFD9E4` | Campo de contacto y participación, con texto tinta |
+
+Los colores de los hilos son para trazos e iconos, no para texto pequeño.
 
 ## Tipografía
 
-Inicialmente se usa la pila del sistema para evitar cargar fuentes. En Fase 7 se puede adoptar la tipografía oficial si existe licencia y archivos aprobados.
+Archivo variable, alojada en el sitio. Títulos anchos (`font-stretch: 116%`) y texto en ancho normal. Los títulos usan mayúscula inicial, sin rótulos encima.
+
+## Formas y composición
+
+- Botones de extremos redondos, como el trazo del logo. Imágenes y campos, rectos.
+- Contenido alineado a la izquierda; `.split` pone el título a un lado y el contenido al otro.
+- Los eventos son filas de agenda con la fecha destacada, no tarjetas.
+
+## Movimiento
+
+Solo se anima la cinta al abrir Inicio. Las demás transiciones responden a una acción y respetan `prefers-reduced-motion`.

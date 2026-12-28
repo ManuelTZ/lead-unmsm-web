@@ -1,0 +1,205 @@
+---
+import EventCard from '@/components/EventCard.astro';
+import MemberCard from '@/components/MemberCard.astro';
+import PillarIcon from '@/components/PillarIcon.astro';
+import { selectPastEvents, selectUpcomingEvents } from '@/data/eventAgenda';
+import { getEventPillars, getMembersForPillar } from '@/data/organization';
+import { getStrandColor } from '@/lib/strands';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Pillar } from '@/models/content';
+import { contentRepository } from '@/services/content/repository';
+
+export async function getStaticPaths() {
+  const pillars = await contentRepository.listPillars();
+
+  return pillars
+    .filter(({ active }) => active)
+    .map((pillar) => ({ params: { slug: pillar.slug }, props: { pillar } }));
+}
+
+const { pillar } = Astro.props as { pillar: Pillar };
+const [members, events, pillars] = await Promise.all([
+  contentRepository.listMembers(),
+  contentRepository.listEvents(),
+  contentRepository.listPillars(),
+]);
+const activePillars = pillars.filter(({ active }) => active);
+const pillarMembers = getMembersForPillar(pillar.slug, members, activePillars).filter(
+  ({ active }) => active,
+);
+const directors = pillarMembers.filter(({ positionType }) => positionType === 'director');
+const teamMembers = pillarMembers.filter(({ positionType }) => positionType === 'member');
+const relatedEvents = events.filter((event) =>
+  getEventPillars(event, activePillars).some(({ slug }) => slug === pillar.slug),
+);
+const upcomingEvents = selectUpcomingEvents(relatedEvents);
+const pastEvents = selectPastEvents(relatedEvents);
+---
+
+<BaseLayout title={pillar.name} description={pillar.summary}>
+  <article style={`--strand:${getStrandColor(pillar.order)}`}>
+    <header class="page-head pillar-head" data-pillar-purpose>
+      <div class="container">
+        <a class="back-link" href="/nosotros#pilares">Todos los pilares</a>
+        <h1 class="page-title">{pillar.name}</h1>
+        <p class="section-copy">{pillar.summary}</p>
+        <div class="strand">
+          <PillarIcon icon={pillar.icon} />
+        </div>
+      </div>
+    </header>
+
+    {
+      directors.length > 0 && (
+        <section class="section" aria-labelledby="director-title" data-pillar-members>
+          <div class="container">
+            <h2 class="section-title" id="director-title">
+              Dirección
+            </h2>
+            <div class="director-list">
+              {directors.map((member) => (
+                <MemberCard member={member} featured />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      teamMembers.length > 0 && (
+        <section class="section" aria-labelledby="members-title" data-pillar-members>
+          <div class="container">
+            <h2 class="section-title" id="members-title">
+              Equipo del pilar
+            </h2>
+            <div class="member-grid">
+              {teamMembers.map((member) => (
+                <MemberCard member={member} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      upcomingEvents.length > 0 && (
+        <section
+          class="section events-section"
+          aria-labelledby="upcoming-title"
+          data-pillar-events="upcoming"
+          data-event-section
+        >
+          <div class="container split">
+            <div class="section-heading">
+              <div>
+                <h2 class="section-title" id="upcoming-title">
+                  Próximos eventos
+                </h2>
+              </div>
+              <a class="button button-secondary" href={`/eventos?pillar=${pillar.slug}`}>
+                Ver agenda del pilar
+              </a>
+            </div>
+            <div class="event-grid" data-upcoming-events>
+              {upcomingEvents.map((event) => (
+                <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      relatedEvents.length > 0 && (
+        <section
+          class="section events-section"
+          aria-labelledby="past-title"
+          data-pillar-events="past"
+          data-event-section
+          hidden={pastEvents.length === 0}
+        >
+          <div class="container split">
+            <div class="section-heading">
+              <div>
+                <h2 class="section-title" id="past-title">
+                  Eventos anteriores
+                </h2>
+              </div>
+            </div>
+            <div class="event-grid" data-past-events>
+              {pastEvents.map((event) => (
+                <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+    <section class="section petal" aria-labelledby="participate-title">
+      <div class="container">
+        <h2 class="section-title" id="participate-title">
+          ¿Quieres participar o proponer una actividad?
+        </h2>
+        <p class="section-copy">
+          Escríbenos y cuéntanos qué te interesa de {pillar.name}. También puedes conocer los demás
+          pilares del chapter.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href="/#contacto">Escribir al equipo</a>
+          <a class="button button-secondary" href="/nosotros#pilares">Ver todos los pilares</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  import { archiveFinishedEvents } from '@/lib/eventFreshness';
+
+  archiveFinishedEvents();
+</script>
+
+<style>
+  .pillar-head {
+    overflow: hidden;
+  }
+  /* Continúa el hilo que este pilar tiene en la portada. */
+  .strand {
+    position: relative;
+    margin-top: clamp(48px, 7vw, 88px);
+    padding-top: 40px;
+    color: var(--strand);
+  }
+  .strand::before {
+    position: absolute;
+    top: 0;
+    left: -50vw;
+    width: 200vw;
+    height: 14px;
+    background: var(--strand);
+    content: '';
+  }
+  .strand :global(svg) {
+    display: block;
+    width: 64px;
+    height: 64px;
+  }
+  .section:not(.petal) {
+    padding-top: 0;
+  }
+  .director-list,
+  .member-grid {
+    display: grid;
+    gap: 48px clamp(24px, 3vw, 40px);
+    margin-top: 40px;
+  }
+  .member-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  .section-heading .button {
+    margin-top: 28px;
+  }
+</style>

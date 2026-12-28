@@ -8,13 +8,13 @@ Astro + TypeScript, salida estática.
 Equipo editorial
       │
       ▼
-  CMS (fase 6)
+  Decap CMS
       │
       ▼
 ContentRepository ───────► Astro ───────► archivos estáticos ───────► CDN
       ▲                       │
       │                       ├── countdown (cliente)
-Datos locales (MVP)           └── popups editoriales (cliente)
+JSON en Git                   └── popups editoriales (cliente)
 ```
 
 ## Por qué separar `ContentRepository`
@@ -25,7 +25,8 @@ Los componentes no deberían saber si el contenido viene de archivos locales, Sa
 
 - `src/pages`: rutas.
 - `src/components`: UI reutilizable.
-- `src/data`: contenido demo/local.
+- `content` y `src/content`: contenido editable en JSON.
+- `src/data`: lectura, validación y orden del contenido.
 - `src/models`: tipos de dominio.
 - `src/services/content`: acceso a contenido.
 - `src/lib`: lógica pura testeable.
@@ -36,6 +37,6 @@ Los componentes no deberían saber si el contenido viene de archivos locales, Sa
 
 No hay backend en MVP. Si aparece una función que realmente necesita persistencia/autenticación, crear un ADR en `docs/DECISIONS.md` antes de introducirla.
 
-## CMS futuro
+## CMS
 
-La integración se hace por adaptador. No importar SDK del CMS dentro de componentes visuales.
+Decap CMS edita los JSON del repositorio (ver ADR-016). Un cambio de CMS se hace por adaptador. No importar SDK del CMS dentro de componentes visuales.

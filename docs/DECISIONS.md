@@ -245,3 +245,15 @@ Netlify declaró obsoleto Git Gateway. Decap pasa a su conexión directa con Git
 El costo es que cada editor necesita una cuenta de GitHub con permiso de escritura en el repositorio. A cambio, cada cambio queda a nombre de su autor y el relevo anual se resuelve en un solo lugar. El panel pide el permiso `public_repo`, suficiente mientras el repositorio sea público.
 
 **Pendiente:** proteger `main` para exigir las pruebas antes de fusionar, comprobando que no impida publicar desde el panel.
+
+## ADR-039 — Sveltia CMS reemplaza a Decap
+
+**Estado:** aceptado; reemplaza el panel de ADR-016 y ADR-036. El acceso de ADR-038 se mantiene.
+
+El panel de Decap resultaba incómodo. Sveltia usa los mismos archivos, el mismo acceso con GitHub y el mismo flujo de borradores, y permite aplicar la marca, ordenar el menú como la web, mostrar vistas previas propias y ocultar campos que no corresponden. También reduce las fotos al subirlas. Se descartó Pages CMS: invita por correo sin cuenta de GitHub, pero cada guardado publica sin revisión y consume un despliegue.
+
+El flujo queda en dos estados, borrador y listo para publicar. Se desactivan bancos de imágenes, enlaces externos y generación de imágenes porque la web solo admite archivos propios. El panel no guarda los campos ocultos; la configuración general admite que falten.
+
+**Costo:** las vistas previas son una copia aproximada del diseño y se mantienen a mano. Sveltia recomienda usar siempre su última versión; aquí se fija con hash de integridad, como en ADR-036, y hay que actualizarla periódicamente.
+
+**Dependencia:** `yaml` (solo desarrollo, ya presente de forma indirecta). Permite que las pruebas lean la configuración por su estructura.

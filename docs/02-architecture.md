@@ -8,7 +8,7 @@ Astro + TypeScript, salida estática.
 Equipo editorial
       │
       ▼
-  Decap CMS
+  Sveltia CMS
       │
       ▼
 ContentRepository ───────► Astro ───────► archivos estáticos ───────► CDN
@@ -39,4 +39,4 @@ No hay backend en MVP. Si aparece una función que realmente necesita persistenc
 
 ## CMS
 
-Decap CMS edita los JSON del repositorio (ver ADR-016). Un cambio de CMS se hace por adaptador. No importar SDK del CMS dentro de componentes visuales.
+Sveltia CMS edita los JSON del repositorio (ver ADR-039). Un cambio de CMS se hace por adaptador. No importar SDK del CMS dentro de componentes visuales.

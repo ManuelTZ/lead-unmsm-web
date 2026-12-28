@@ -7,7 +7,7 @@ describe('seguridad y entorno de despliegue', () => {
   it('carga una versión exacta y verificada del panel', () => {
     const admin = read('public/admin/index.html');
 
-    expect(admin).toMatch(/decap-cms@\d+\.\d+\.\d+\/dist\/decap-cms\.js/);
+    expect(admin).toMatch(/@sveltia\/cms@\d+\.\d+\.\d+\/dist\/sveltia-cms\.js/);
     expect(admin).toMatch(/integrity="sha384-[A-Za-z0-9+/=]{64}"/);
     expect(admin).toContain('crossorigin="anonymous"');
   });

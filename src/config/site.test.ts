@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteConfig } from './site';
 
 describe('configuración editorial del sitio', () => {
@@ -17,5 +17,28 @@ describe('configuración editorial del sitio', () => {
     expect(siteConfig.applicationOpen).toBe(false);
     expect(siteConfig.applicationFormUrl).toBe('');
     expect(siteConfig.applicationDeadline).toBe('');
+  });
+});
+
+const loadWith = async (content: unknown) => {
+  vi.resetModules();
+  vi.doMock('@/content/site.json', () => ({ default: content }));
+  return (await import('@/config/site')).siteConfig;
+};
+
+describe('configuración general editable', () => {
+  afterEach(() => vi.doUnmock('@/content/site.json'));
+
+  it('funciona cuando el panel elimina los campos opcionales vacíos', async () => {
+    const config = await loadWith({
+      name: 'LEAD UNMSM',
+      description: 'Descripción',
+      leadPeruUrl: 'https://www.leadmindset.org/',
+    });
+
+    expect(config.applicationOpen).toBe(false);
+    expect(config.applicationFormUrl).toBe('');
+    expect(config.applicationDeadline).toBe('');
+    expect(config.socials).toEqual({ instagram: '', linkedin: '', tiktok: '' });
   });
 });

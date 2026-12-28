@@ -7,7 +7,7 @@ Base de proyecto creada para desarrollar la web de LEAD UNMSM con una metodolog�
 - Astro + TypeScript, salida estática.
 - Diseño inicial sobrio negro/rosa, deliberadamente distinto del referente LEAD UNI.
 - Páginas: Inicio, Eventos, Noticias, Nosotros, pilares y Alianzas.
-- Contenido JSON tipado, desacoplado de la UI y administrable desde Decap CMS.
+- Contenido JSON tipado, desacoplado de la UI y administrable desde Sveltia CMS.
 - Countdown como función testeable.
 - Vitest para pruebas unitarias.
 - Playwright para pruebas end-to-end desktop y móvil.
@@ -62,7 +62,7 @@ Abrir PR, revisar CI y fusionar solo con todas las pruebas verdes.
 
 ## 5. Contenido editable
 
-El contenido administrable vive en `src/content` y la web lo consume mediante la capa `src/services/content`. Decap CMS ofrece el panel `/admin/`; la activación gratuita en Netlify y el flujo para invitar editores están documentados en `docs/08-netlify-cms.md`.
+El contenido administrable vive en `src/content` y la web lo consume mediante la capa `src/services/content`. Sveltia CMS ofrece el panel `/admin/`; la activación gratuita en Netlify y el flujo para invitar editores están documentados en `docs/08-netlify-cms.md`.
 
 ## 6. Marca
 

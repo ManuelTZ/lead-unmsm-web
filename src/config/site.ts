@@ -1,10 +1,24 @@
 import { normalizeGoogleFormsUrl, normalizePublicUrl } from '@/lib/publicUrl';
-import content from '@/content/site.json';
+import siteContent from '@/content/site.json';
 
-const editablePublicUrl = (contentValue: string, environmentValue: string | undefined) =>
-  normalizePublicUrl(contentValue) || normalizePublicUrl(environmentValue);
+/** El panel elimina del archivo los campos opcionales que se dejan vacíos. */
+interface SiteContent {
+  name: string;
+  description: string;
+  leadPeruUrl: string;
+  application?: { open?: boolean; formUrl?: string; deadline?: string };
+  socials?: { instagram?: string; linkedin?: string; tiktok?: string };
+}
 
-const applicationOpen = content.application.open;
+const content: SiteContent = siteContent;
+const { application = {}, socials = {} } = content;
+
+const editablePublicUrl = (
+  contentValue: string | undefined,
+  environmentValue: string | undefined,
+) => normalizePublicUrl(contentValue) || normalizePublicUrl(environmentValue);
+
+const applicationOpen = application.open === true;
 
 export const siteConfig = {
   name: content.name,
@@ -19,16 +33,16 @@ export const siteConfig = {
   prototype: import.meta.env.PUBLIC_PROTOTYPE !== 'false',
   applicationOpen,
   applicationFormUrl: applicationOpen
-    ? normalizeGoogleFormsUrl(content.application.formUrl) ||
+    ? normalizeGoogleFormsUrl(application.formUrl) ||
       normalizeGoogleFormsUrl(import.meta.env.PUBLIC_APPLICATION_FORM_URL)
     : '',
   leadPeruUrl: normalizePublicUrl(content.leadPeruUrl),
   applicationDeadline: applicationOpen
-    ? content.application.deadline || import.meta.env.PUBLIC_APPLICATION_DEADLINE || ''
+    ? application.deadline || import.meta.env.PUBLIC_APPLICATION_DEADLINE || ''
     : '',
   socials: {
-    instagram: editablePublicUrl(content.socials.instagram, import.meta.env.PUBLIC_INSTAGRAM_URL),
-    linkedin: editablePublicUrl(content.socials.linkedin, import.meta.env.PUBLIC_LINKEDIN_URL),
-    tiktok: editablePublicUrl(content.socials.tiktok, import.meta.env.PUBLIC_TIKTOK_URL),
+    instagram: editablePublicUrl(socials.instagram, import.meta.env.PUBLIC_INSTAGRAM_URL),
+    linkedin: editablePublicUrl(socials.linkedin, import.meta.env.PUBLIC_LINKEDIN_URL),
+    tiktok: editablePublicUrl(socials.tiktok, import.meta.env.PUBLIC_TIKTOK_URL),
   },
 };

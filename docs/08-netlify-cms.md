@@ -1,6 +1,6 @@
-# Netlify + Decap CMS
+# Netlify + panel de contenido (Sveltia CMS)
 
-La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con Decap CMS. El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código. Entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
+La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con [Sveltia CMS](https://sveltiacms.app/). El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código. Entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
 
 ## Qué pueden administrar
 
@@ -47,24 +47,18 @@ Cada persona usa su propia cuenta. Un colaborador puede escribir en todo el repo
 
 El repositorio es público: los borradores también se pueden ver en GitHub.
 
-### Cambio desde el acceso anterior
-
-1. Publicar o descartar los borradores pendientes del panel.
-2. Completar la configuración de arriba **antes** de fusionar este cambio en `main`.
-3. Abrir `/admin/` en la vista previa del pull request, entrar con GitHub y guardar un borrador de prueba. La vista previa escribe en el repositorio real: hay que eliminar el borrador sin publicarlo.
-4. Fusionar, volver a probar en la dirección publicada e invitar a los editores.
-5. Desactivar Git Gateway e Identity solo cuando todos hayan entrado con GitHub.
-
-Si algo falla antes del paso 5, revertir el pull request devuelve el acceso anterior.
+Git Gateway e Identity ya no se usan: pueden desactivarse en Netlify cuando todos hayan entrado con GitHub.
 
 No guardar contraseñas, tokens de Netlify ni accesos de GitHub dentro del repositorio.
 
 ## Flujo editorial
 
-1. El editor entra en `/admin/`.
-2. Crea o modifica contenido mediante formularios.
-3. Guarda el cambio en el flujo editorial y lo publica cuando esté aprobado.
-4. Decap guarda el contenido en GitHub y Netlify reconstruye automáticamente la web.
+1. El editor entra en `/admin/` con GitHub.
+2. Crea o modifica contenido. Portada, Eventos y Noticias muestran una vista previa con el diseño de la web.
+3. Al guardar queda un **borrador**: un pull request en GitHub que no cambia la web.
+4. Otra persona lo revisa, lo pasa a **listo** y lo publica. El panel fusiona el cambio en `main` y Netlify reconstruye la web.
+
+Los borradores no consumen créditos de despliegue; cada publicación sí.
 
 Conviene agrupar correcciones relacionadas en una publicación. El plan Free usa un límite mensual de créditos y cada despliegue de producción consume créditos.
 
@@ -78,11 +72,31 @@ El formulario compartido por Inicio y Alianzas se detecta automáticamente duran
 4. Configurar `leadunmsm@gmail.com` como destinatario y guardar.
 5. Enviar un mensaje de prueba desde el dominio publicado y confirmar recepción y carpeta de spam.
 
-Los asuntos se editan desde **Contenido institucional → Contáctanos — Inicio y Alianzas**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
+Los asuntos se editan desde **Alianzas → Formulario de contacto**. El destinatario no se muestra en la página y se mantiene exclusivamente en la configuración de notificaciones de Netlify.
 
 ## Organización del panel
 
-El panel usa los mismos nombres principales que la web y añade iconos para reconocer Inicio, Eventos, Noticias, Nosotros, Alianzas, Contacto y Popups. En **Inicio → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse. Los tipos disponibles reutilizan los datos oficiales de Eventos, Noticias y Equipo, por lo que no duplican contenido. Métricas y Prensa no aparecen como opciones editoriales mientras no tengan una correspondencia confiable con la vista pública.
+El menú sigue el orden de la web:
+
+| Grupo              | Contenido                                   |
+| ------------------ | ------------------------------------------- |
+| Inicio             | Portada: título, botones, fondo y secciones |
+| Eventos y noticias | Eventos, Noticias                           |
+| Nosotros           | Pilares, Equipo                             |
+| Alianzas           | Aliados, Formulario de contacto             |
+| Todo el sitio      | Avisos emergentes, Datos generales y redes  |
+
+La barra superior incluye **Ayuda**, con los pasos para el equipo (`public/admin/ayuda.html`). Algunos campos aparecen solo cuando corresponden: por ejemplo, Pilar al elegir Dirección de pilar o Integrante.
+
+En **Portada → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse, y reutiliza los datos de Eventos, Noticias y Equipo. Métricas y Prensa no aparecen mientras no tengan una correspondencia confiable con la vista pública.
+
+Las fotos se convierten a WebP y se reducen a 1600 px al subirlas; ningún archivo puede superar 10 MB. Los bancos de imágenes, los enlaces externos y las imágenes generadas están desactivados porque la web solo admite archivos propios. Los pilares no se eliminan: se desactivan.
+
+### Mantenimiento del panel
+
+- `public/admin/config.yml`: menú, campos y textos de ayuda. `src/lib/cmsConfig.test.ts` comprueba que coincidan con lo que usa la web.
+- `public/admin/panel.js` y `vista-previa.css`: vista previa. Es una copia aproximada; si cambia el diseño de la web, se actualiza a mano.
+- La versión de Sveltia está fija en `public/admin/index.html` con su hash de integridad. Para actualizarla se cambian ambos y se prueba el panel. Conviene revisarla cada pocos meses.
 
 La estructura de **Nosotros** se administra mediante dos colecciones: **Pilares** y **Equipo**. Cada integrante define su cargo, periodo, orden y, cuando corresponde, el pilar al que pertenece. Presidencia, Vicepresidencia y Chief of Staff se dejan sin pilar y debe existir una sola persona activa en cada cargo; las direcciones e integrantes seleccionan uno. En el periodo se escribe solo el año o rango porque la web añade la palabra “Gestión”. Los eventos pueden asociarse con uno o varios pilares, y esa única relación alimenta tanto la agenda general como las páginas de cada pilar; si no se selecciona ninguno, el evento se considera institucional. Un registro histórico no debe borrarse: se desactiva para conservar el relevo anual sin mostrarlo como equipo vigente.
 
@@ -106,4 +120,4 @@ La propiedad debe quedar en cuentas institucionales o transferibles. Registrar f
 - editores agregados como colaboradores en GitHub;
 - correo de recuperación y proceso de relevo anual.
 
-Referencias oficiales: [subdominio de Netlify](https://docs.netlify.com/manage/domains/domains-fundamentals/understand-domains/), [proveedores OAuth](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/) y [acceso con GitHub en Decap](https://decapcms.org/docs/github-backend/).
+Referencias oficiales: [subdominio de Netlify](https://docs.netlify.com/manage/domains/domains-fundamentals/understand-domains/), [proveedores OAuth](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/) y [Sveltia con GitHub](https://sveltiacms.app/en/docs/backends/github).

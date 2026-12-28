@@ -1,227 +1,341 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+type Node = Record<string, any>;
 
 const read = (path: string) => readFileSync(path, 'utf8');
-const readCollection = (config: string, name: string) =>
-  config
-    .split(/\r?\n(?=  - name: )/)
-    .find((block) => new RegExp(`^  - name: ${name}\\r?$`, 'm').test(block)) ?? '';
+const config: Node = parse(read('public/admin/config.yml'));
+const groups: Node[] = config.collection_groups;
+const collections: Node[] = groups.flatMap((group) => group.collections ?? []);
+const singletons: Node[] = groups.flatMap((group) => group.singletons ?? []);
+const entry = (name: string): Node =>
+  [...collections, ...singletons].find((item) => item.name === name) ?? {};
+const fieldsOf = (item: Node): Node[] =>
+  item.fields ?? item.field_groups?.flatMap((group: Node) => group.fields) ?? [];
+const field = (path: string): Node => {
+  const [name, ...keys] = path.split('.');
+  return keys.reduce<Node>(
+    (parent, key) => fieldsOf(parent).find((item) => item.name === key) ?? {},
+    entry(name),
+  );
+};
+const names = (item: Node) => fieldsOf(item).map(({ name }) => name);
+const optionValues = (path: string) =>
+  field(path).options.map((option: Node | string) =>
+    typeof option === 'string' ? option : option.value,
+  );
 
-describe('configuración del CMS', () => {
-  it('conecta el panel con GitHub usando el permiso mínimo', () => {
-    const admin = read('public/admin/index.html');
-    const config = read('public/admin/config.yml');
-
-    expect(admin).toContain('decap-cms');
-    expect(config).toMatch(/^backend:\r?\n {2}name: github\r?\n/);
-    expect(config).toContain('  repo: ManuelTZ/lead-unmsm-web');
-    expect(config).toContain('  branch: main');
-    expect(config).toContain('  site_domain: lead-unmsm.netlify.app');
-    expect(config).toContain('  auth_scope: public_repo');
-    expect(config).toContain('publish_mode: editorial_workflow');
+describe('acceso al panel', () => {
+  it('conecta con GitHub usando el permiso mínimo', () => {
+    expect(config.backend).toEqual({
+      name: 'github',
+      repo: 'ManuelTZ/lead-unmsm-web',
+      branch: 'main',
+      site_domain: 'lead-unmsm.netlify.app',
+      auth_scope: 'public_repo',
+      auth_methods: ['oauth'],
+    });
   });
 
-  it('retira el acceso anterior y no guarda claves de la OAuth App', () => {
-    const files = ['public/admin/index.html', 'public/admin/config.yml', 'src/pages/index.astro'];
+  it('carga una versión exacta y verificada, sin claves ni accesos anteriores', () => {
+    const admin = read('public/admin/index.html');
 
-    for (const content of files.map(read)) {
-      expect(content).not.toMatch(/netlify-identity|git-gateway|invite_token/);
-      expect(content).not.toMatch(/client_?(id|secret)/i);
+    expect(admin).toMatch(/@sveltia\/cms@\d+\.\d+\.\d+\/dist\/sveltia-cms\.js/);
+    expect(admin).toMatch(/integrity="sha384-[\w+/]{64}"/);
+    for (const path of ['index.html', 'config.yml', 'panel.js']) {
+      expect(read(`public/admin/${path}`)).not.toMatch(
+        /decap|netlify-identity|git-gateway|client_?(id|secret)/i,
+      );
     }
   });
 
-  it.each(['site', 'home', 'contact', 'popups', 'partners'])(
-    'expone la colección administrable %s',
-    (collection) => {
-      const config = read('public/admin/config.yml');
-      expect(config).toContain(`name: ${collection}`);
-      expect(config).toContain(`file: src/content/${collection}.json`);
-    },
-  );
+  it('separa borradores de contenido listo para publicar', () => {
+    expect(config.publish_mode).toEqual({
+      type: 'editorial_workflow',
+      stages: ['draft', 'pending_publish'],
+    });
+  });
+});
 
-  it('alinea el formulario de Inicio y Alianzas con una sección Contacto en el CMS', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('label: ✉️ Contáctanos — Inicio y Alianzas');
-    expect(config).not.toContain('name: contactFormUrl');
-    expect(config).toContain('name: introduction');
-    expect(config).not.toContain('label: Correo visible');
-    expect(config).toContain('name: subjects');
+describe('organización del panel', () => {
+  it('sigue el orden y los nombres de la web', () => {
+    expect(
+      groups.map((group) => [
+        group.label,
+        [...(group.collections ?? []), ...(group.singletons ?? [])].map(({ name }) => name),
+      ]),
+    ).toEqual([
+      ['Inicio', ['home']],
+      ['Eventos y noticias', ['events', 'news']],
+      ['Nosotros', ['pillars', 'members']],
+      ['Alianzas', ['partners', 'contact']],
+      ['Todo el sitio', ['popups', 'site']],
+    ]);
+    expect([...collections, ...singletons].every(({ icon, label }) => icon && label)).toBe(true);
   });
 
-  it('permite añadir, ordenar y eliminar popups desde el CMS', () => {
-    const config = read('public/admin/config.yml');
+  it('usa la marca de LEAD y la tipografía de la web', () => {
+    expect(config.app_title).toBe('Panel LEAD UNMSM');
+    expect(config.logo.src).toBe('/brand/lead-mark.png');
+    expect(config.theme.colors.accent.dark).toBe('#ee3f78');
+    expect(config.theme.fonts.body).toBe('Archivo Variable');
 
-    expect(config).toContain('label: 📣 Popups y avisos');
-    expect(config).toContain('name: popups');
-    expect(config).toContain('label: Avisos');
-    expect(config).toContain('name: items');
-    expect(config).toContain('name: delaySeconds');
-    expect(config).toContain('label: Imagen del popup');
-    expect(config).toContain('label: Descripción accesible de la imagen del popup');
-  });
-
-  it('oculta Métricas y Prensa del panel hasta que tengan una edición confiable', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).not.toContain('- name: metrics');
-    expect(config).not.toContain('- name: press');
-    expect(config).not.toContain('label: 📊 Nosotros — Métricas');
-    expect(config).not.toContain('label: 📰 Nosotros — Prensa');
-  });
-
-  it('permite administrar el fondo y la animación del hero', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('name: heroAppearance');
-    expect(config).toContain('name: backgroundType');
-    expect(config).toContain('name: backgroundImage');
-    expect(config).toContain('name: backgroundVideo');
-    expect(config).toContain('name: animationEnabled');
-    expect(config).toContain('label: Mostrar respiración luminosa del fondo');
-  });
-
-  it('presenta el panel con marca, iconos y nombres alineados con la web', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('logo_url: /brand/lead-mark.png');
-    expect(config).toContain('site_url: /');
-    expect(config).toContain('label: 🏠 Inicio');
-    expect(config).toContain('label: 📅 Eventos');
-    expect(config).toContain('label: 🗞️ Noticias');
-    expect(config).toContain('label: 👥 Nosotros — Equipo');
-    expect(config).toContain('label: 🤝 Alianzas');
-  });
-
-  it('permite añadir, ordenar, ocultar y eliminar secciones del inicio', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('label: Secciones de Inicio');
-    expect(config).toContain('name: sections');
-    expect(config).toContain('name: sectionType');
-    expect(config).toContain('name: enabled');
-    expect(config).not.toContain('value: profile');
-    expect(config).not.toContain("value: '/perfil'");
-  });
-
-  it('permite añadir imágenes accesibles a popups, eventos, noticias y equipo', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config.match(/name: imageSrc/g)).toHaveLength(4);
-    expect(config.match(/name: imageAlt/g)).toHaveLength(3);
-    expect(config).toContain('Fotografía del integrante');
-    expect(config).toContain('Imagen principal del evento');
-    expect(config).toContain('Imagen principal de la noticia');
-  });
-
-  it('permite administrar el enlace institucional de LEAD Americas', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('label: Enlace de LEAD Americas');
-    expect(config).toContain('name: leadPeruUrl');
-  });
-
-  it('configura Eventos como colección de archivos con slug automático', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('folder: content/events');
-    expect(config).toContain("slug: '{{fields.date}}-{{slug}}'");
-    expect(config).not.toContain('file: src/content/events.json');
-    expect(existsSync('src/content/events.json')).toBe(false);
-  });
-
-  it('configura Noticias como colección de archivos con slug automático', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toContain('folder: content/news');
-    expect(config).toContain('create: true');
-    expect(config).toContain("slug: '{{fields.publishedAt}}-{{slug}}'");
-    expect(config).not.toContain('file: src/content/news.json');
-    expect(existsSync('src/content/news.json')).toBe(false);
-  });
-
-  it('configura Pilares como colección administrable de archivos', () => {
-    const config = read('public/admin/config.yml');
-    const pillars = readCollection(config, 'pillars');
-
-    expect(pillars).toContain('label_singular: Pilar');
-    expect(pillars).toContain('folder: content/pillars');
-    expect(pillars).toContain('create: true');
-    expect(pillars).toContain('{ label: Nombre, name: name, widget: string, required: true }');
-    expect(pillars).toContain('{ label: Resumen, name: summary, widget: text, required: true }');
-    expect(pillars).toContain('name: icon');
-    expect(pillars).toContain('widget: select');
-    expect(pillars).toContain('{ label: Portafolio, value: briefcase }');
-    expect(pillars).toContain('{ label: Red, value: network }');
-    expect(pillars).toContain('{ label: Academia, value: academy }');
-    expect(pillars).toContain('{ label: Mujeres, value: women }');
-    expect(pillars).toContain('{ label: Comunidad, value: community }');
-    expect(pillars).toContain('{ label: Difusión, value: megaphone }');
-    expect(pillars).toContain('name: active');
-    expect(pillars).toContain('name: order');
-    expect(pillars).toContain('widget: number');
-  });
-
-  it('configura Equipo como colección relacionada con Pilares', () => {
-    const config = read('public/admin/config.yml');
-    const members = readCollection(config, 'members');
-
-    expect(members).toContain('folder: content/members');
-    expect(members).toContain('create: true');
-    expect(config).not.toContain('file: src/content/members.json');
-    expect(members).toContain('{ label: Presidencia, value: president }');
-    expect(members).toContain('{ label: Vicepresidencia, value: vice-president }');
-    expect(members).toContain('{ label: Chief of Staff, value: chief-of-staff }');
-    expect(members).toContain('{ label: Dirección de pilar, value: director }');
-    expect(members).toContain('{ label: Integrante, value: member }');
-    expect(members).toContain('name: pillarSlug');
-    expect(members).toContain('collection: pillars');
-    expect(members).toContain("value_field: '{{slug}}'");
-    expect(members).toContain('required: false');
-    expect(members).toContain('name: roleLabel');
-    expect(members).toContain('name: term');
-    expect(members).toContain('name: active');
-    expect(members).toContain('name: order');
-    expect(members).toContain('name: bio');
-    expect(members).toContain('name: imageSrc');
-    expect(members).toContain('name: linkedinUrl');
-    expect(members).toContain('Dirección de pilar e Integrante requieren seleccionar un Pilar.');
-    expect(members).toContain(
-      'Mantén una sola persona activa en Presidencia, Vicepresidencia y Chief of Staff.',
+    const hash = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
+    expect(hash('public/admin/archivo.woff2')).toBe(
+      hash('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2'),
     );
   });
 
-  it('permite asociar cada evento con uno o varios Pilares', () => {
-    const config = read('public/admin/config.yml');
-    const events = readCollection(config, 'events');
+  it('ofrece ayuda y vista previa de Portada, Eventos y Noticias', () => {
+    const panel = read('public/admin/panel.js');
 
-    expect(events).toContain('name: pillarSlugs');
-    expect(events).toContain('collection: pillars');
-    expect(events).toContain('multiple: true');
-    expect(events).toContain('required: false');
-    expect(events).toContain(
-      'Puede quedar vacío para un evento institucional organizado por todo el chapter.',
+    expect(panel).toContain('/admin/ayuda.html');
+    for (const name of ['home', 'events', 'news']) {
+      expect(panel).toContain(`registerPreviewTemplate('${name}'`);
+    }
+    for (const file of ['ayuda.html', 'vista-previa.css', 'fuente.css']) {
+      expect(existsSync(`public/admin/${file}`)).toBe(true);
+    }
+  });
+
+  it('no ofrece Métricas ni Prensa mientras no tengan una edición confiable', () => {
+    expect(entry('metrics')).toEqual({});
+    expect(entry('press')).toEqual({});
+  });
+});
+
+describe('contenido editable', () => {
+  it.each(['site', 'home', 'contact', 'popups', 'partners'])('edita el archivo %s', (name) => {
+    expect(entry(name).file).toBe(`src/content/${name}.json`);
+    expect(existsSync(entry(name).file)).toBe(true);
+  });
+
+  it.each([
+    ['pillars', '{{slug}}'],
+    ['members', '{{slug}}'],
+    ['events', '{{fields.date}}-{{slug}}'],
+    ['news', '{{fields.publishedAt}}-{{slug}}'],
+  ])('guarda %s como archivos JSON con nombre automático', (name, slug) => {
+    expect(entry(name)).toMatchObject({
+      folder: `content/${name}`,
+      extension: 'json',
+      format: 'json',
+      slug,
+    });
+  });
+
+  it('crea direcciones sin tildes', () => {
+    expect(config.slug).toEqual({ encoding: 'ascii', clean_accents: true });
+  });
+
+  it('reduce las imágenes antes de subirlas a la carpeta pública', () => {
+    expect(config).toMatchObject({ media_folder: 'public/uploads', public_folder: '/uploads' });
+    const { max_file_size: maxFileSize, transformations } = config.media_libraries.all;
+    expect(maxFileSize).toBeLessThanOrEqual(10 * 1024 * 1024);
+    expect(transformations.raster_image).toMatchObject({ format: 'webp', width: 1600 });
+  });
+
+  it('solo permite archivos propios, que son los que la web muestra', () => {
+    expect(config.media_libraries).toMatchObject({ stock_assets: false, image_creation: false });
+    expect(config.editor.assistant).toBe(false);
+
+    const collect = (item: Node): Node[] =>
+      fieldsOf(item).flatMap((child) => [child, ...collect(child)]);
+    const media = [...collections, ...singletons]
+      .flatMap(collect)
+      .filter(({ widget }) => widget === 'image' || widget === 'file');
+    expect(media).toHaveLength(6);
+    expect(media.every((item) => item.choose_url === false)).toBe(true);
+  });
+
+  it('conserva todos los datos que usa la web', () => {
+    expect(names(entry('site'))).toEqual([
+      'name',
+      'description',
+      'application',
+      'leadPeruUrl',
+      'socials',
+    ]);
+    expect(names(entry('home'))).toEqual([
+      'title',
+      'introduction',
+      'primaryAction',
+      'secondaryAction',
+      'heroAppearance',
+      'sections',
+    ]);
+    expect(names(field('home.heroAppearance'))).toEqual([
+      'backgroundType',
+      'backgroundImage',
+      'backgroundVideo',
+      'animationEnabled',
+    ]);
+    expect(names(entry('contact'))).toEqual(['title', 'introduction', 'subjects']);
+    expect(names(field('popups.items'))).toEqual([
+      'id',
+      'enabled',
+      'path',
+      'title',
+      'message',
+      'imageSrc',
+      'imageAlt',
+      'actionLabel',
+      'actionUrl',
+      'delaySeconds',
+    ]);
+    expect(names(field('partners.items'))).toEqual(['name', 'url']);
+    expect(names(entry('pillars'))).toEqual(['name', 'summary', 'icon', 'order', 'active']);
+    expect(names(entry('members')).sort()).toEqual(
+      [
+        'name',
+        'positionType',
+        'pillarSlug',
+        'roleLabel',
+        'term',
+        'active',
+        'order',
+        'bio',
+        'imageSrc',
+        'linkedinUrl',
+      ].sort(),
+    );
+    expect(names(entry('events')).sort()).toEqual(
+      [
+        'title',
+        'date',
+        'startTime',
+        'endTime',
+        'mode',
+        'location',
+        'excerpt',
+        'pillarSlugs',
+        'imageSrc',
+        'imageAlt',
+        'registrationUrl',
+        'status',
+      ].sort(),
+    );
+    expect(names(entry('news')).sort()).toEqual(
+      [
+        'title',
+        'excerpt',
+        'publishedAt',
+        'author',
+        'category',
+        'imageSrc',
+        'imageAlt',
+        'body',
+      ].sort(),
     );
   });
 
-  it('exige los datos necesarios para publicar un evento', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toMatch(
-      /label: Fecha,\s+name: date,\s+widget: datetime,\s+date_format: YYYY-MM-DD,\s+time_format: false,\s+format: YYYY-MM-DD,\s+required: true(?:,|\s*})/,
-    );
+  it('ofrece solo valores que la web reconoce', () => {
+    expect(optionValues('home.sections.sectionType')).toEqual([
+      'events',
+      'news',
+      'team',
+      'alliances',
+    ]);
+    expect(optionValues('popups.items.path')).toEqual([
+      '*',
+      '/',
+      '/eventos',
+      '/noticias',
+      '/nosotros',
+      '/alianzas',
+    ]);
+    expect(optionValues('pillars.icon')).toEqual([
+      'briefcase',
+      'network',
+      'academy',
+      'women',
+      'community',
+      'megaphone',
+    ]);
+    expect(optionValues('members.positionType')).toEqual([
+      'president',
+      'vice-president',
+      'chief-of-staff',
+      'director',
+      'member',
+    ]);
+    expect(optionValues('events.mode')).toEqual(['Presencial', 'Virtual', 'Híbrido']);
+    expect(optionValues('events.status')).toEqual(['upcoming', 'past']);
   });
 
-  it('exige los datos necesarios para publicar una noticia', () => {
-    const config = read('public/admin/config.yml');
-
-    expect(config).toMatch(
-      /label: Fecha,\s+name: publishedAt,\s+widget: datetime,\s+date_format: YYYY-MM-DD,\s+time_format: false,\s+format: YYYY-MM-DD,\s+required: true(?:,|\s*})/,
-    );
-    expect(config).toContain('{ label: Autor, name: author, widget: string, required: true }');
+  it('exige lo necesario para publicar eventos y noticias', () => {
+    for (const path of [
+      'events.title',
+      'events.date',
+      'events.mode',
+      'events.location',
+      'events.excerpt',
+      'news.title',
+      'news.excerpt',
+      'news.publishedAt',
+      'news.author',
+      'news.category',
+      'news.body',
+    ]) {
+      expect(field(path).required, path).not.toBe(false);
+    }
+    expect(field('events.date').type).toBe('date');
+    expect(field('news.publishedAt').type).toBe('date');
   });
 
-  it('deja que Decap serialice su contenido JSON sin bloquear el gate de formato', () => {
+  it('relaciona integrantes y eventos con los pilares', () => {
+    expect(field('members.pillarSlug')).toMatchObject({
+      collection: 'pillars',
+      value_field: '{{slug}}',
+    });
+    expect(field('events.pillarSlugs')).toMatchObject({
+      collection: 'pillars',
+      value_field: '{{slug}}',
+      multiple: true,
+      required: false,
+    });
+    // Eliminar un pilar dejaría eventos e integrantes sin destino: se desactiva.
+    expect(entry('pillars').delete).toBe(false);
+  });
+
+  it('muestra cada campo solo cuando corresponde', () => {
+    expect(field('members.pillarSlug').condition).toEqual({
+      field: 'positionType',
+      in: ['director', 'member'],
+    });
+    for (const path of ['events.imageAlt', 'news.imageAlt', 'popups.items.imageAlt']) {
+      expect(field(path), path).toMatchObject({
+        required: true,
+        condition: { field: 'imageSrc', empty: false },
+      });
+    }
+    expect(field('home.heroAppearance.backgroundVideo').condition).toEqual({
+      field: 'backgroundType',
+      eq: 'video',
+    });
+    expect(field('site.application.formUrl').condition).toEqual({ field: 'open', eq: true });
+    expect(field('popups.items.actionUrl').condition).toEqual({
+      field: 'actionLabel',
+      empty: false,
+    });
+  });
+
+  it('avisa de horas e identificadores mal escritos', () => {
+    for (const path of ['events.startTime', 'events.endTime']) {
+      const pattern = new RegExp(field(path).pattern[0]);
+      expect(pattern.test('18:00')).toBe(true);
+      expect(pattern.test('6 pm')).toBe(false);
+    }
+    const id = new RegExp(field('popups.items.id').pattern[0]);
+    expect(id.test('convocatoria-2026')).toBe(true);
+    expect(id.test('Convocatoria 2026')).toBe(false);
+  });
+});
+
+describe('publicación', () => {
+  it('deja que el panel escriba su JSON sin bloquear el control de formato', () => {
     const prettierIgnore = read('.prettierignore');
 
     expect(prettierIgnore).toContain('content/**/*.json');

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "astro dev",
@@ -26,14 +26,14 @@
     "verify": "npm run doctor && npm run format:check && npm run check && npm run test:unit && npm run build && npm run check:links"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
+    "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.54.2",
     "@types/node": "^22.20.1",
-    "astro": "^5.12.0",
-    "prettier": "^3.6.2",
+    "astro": "~7.3.8",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^5.8.3",
-    "vitest": "^3.2.4",
+    "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "dependencies": {

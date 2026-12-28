@@ -28,5 +28,5 @@ No marques una fase completa si su gate tiene pruebas rojas o datos demo que deb
 - **Contenido real:** fotos, integrantes, aliados y formas de colaboración.
 - **Aviso de privacidad:** publicado en `/privacidad`; falta la revisión legal de LEAD UNMSM (ADR-044).
 - **Pruebas con usuarios:** falta hacer el [plan](plan-de-pruebas-con-usuarios.md).
-- **Actualización de herramientas:** Astro 7 y Vitest 5, que corrigen alertas de `npm audit` en dependencias de desarrollo.
+- **Actualización de herramientas:** pasar a Astro 7.5 cuando los equipos tengan Node 22.23.4 o posterior (ADR-045).
 - **Política de scripts (CSP):** requiere retirar los scripts y estilos en línea.

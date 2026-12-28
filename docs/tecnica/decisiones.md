@@ -300,3 +300,11 @@ La dirección de Netlify nunca se difundió ni recibió mensajes, así que no ha
 `/privacidad` informa lo que pide el artículo 18 de la Ley N.° 29733 y se enlaza junto al botón de contacto y en el pie. El texto vive en la página, no en el panel, porque describe cómo funciona la web y debe cambiar junto con ella: por ejemplo, al añadir analítica, otro formulario o correo.
 
 **Pendiente de LEAD UNMSM:** revisión legal, domicilio del responsable, plazo concreto de conservación y registro del banco de datos ante la autoridad.
+
+## ADR-045 — Astro 7 y Vitest 5
+
+**Estado:** aceptado.
+
+Corrige las alertas críticas de `npm audit`. Astro se fija en 7.3: es la última serie que admite Node 22.12; las siguientes exigen 22.22 o posterior. `compressHTML: true` conserva los espacios entre palabras, que el valor nuevo elimina.
+
+**Pendiente:** quedan cinco alertas en `svgo` y sus dependencias, que solo actúan al compilar y sobre archivos propios. Las corrige Astro 7.5, que exige Node 22.23.4: antes hay que actualizar Node en los equipos de quienes desarrollan.

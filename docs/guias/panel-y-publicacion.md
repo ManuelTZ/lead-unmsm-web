@@ -2,6 +2,8 @@
 
 La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con [Sveltia CMS](https://sveltiacms.app/). El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código. Entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
 
+> La web se publica en Cloudflare: <https://lead-unmsm.lead-unmsm.workers.dev>. El panel está en [/admin/](https://lead-unmsm.lead-unmsm.workers.dev/admin/). Su configuración está en [Mudanza a Cloudflare](mudanza-a-cloudflare.md). Netlify sigue activo durante el cambio; las secciones que lo mencionan dejarán de aplicarse al apagarlo.
+
 ## Qué pueden administrar
 
 - nombre, descripción y redes sociales;

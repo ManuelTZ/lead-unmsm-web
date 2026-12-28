@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -100,9 +100,10 @@ describe('organización del panel', () => {
     }
   });
 
-  it('no ofrece Métricas ni Prensa mientras no tengan una edición confiable', () => {
-    expect(entry('metrics')).toEqual({});
-    expect(entry('press')).toEqual({});
+  it('permite editar todo el contenido general, sin archivos huérfanos', () => {
+    const files = readdirSync('content/general').map((file) => `content/general/${file}`);
+    const editable = [...collections, ...singletons].map(({ file }) => file);
+    expect(files.filter((file) => !editable.includes(file))).toEqual([]);
   });
 });
 

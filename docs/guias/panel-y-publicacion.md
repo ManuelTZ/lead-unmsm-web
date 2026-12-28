@@ -88,7 +88,7 @@ El menú sigue el orden de la web:
 
 La barra superior incluye **Ayuda**, con los pasos para el equipo (`public/admin/ayuda.html`). Algunos campos aparecen solo cuando corresponden: por ejemplo, Pilar al elegir Dirección de pilar o Integrante.
 
-En **Portada → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse, y reutiliza los datos de Eventos, Noticias y Equipo. Métricas y Prensa no aparecen mientras no tengan una correspondencia confiable con la vista pública.
+En **Portada → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse, y reutiliza los datos de Eventos, Noticias y Equipo.
 
 Las fotos se convierten a WebP y se reducen a 1600 px al subirlas; ningún archivo puede superar 10 MB. Los bancos de imágenes, los enlaces externos y las imágenes generadas están desactivados porque la web solo admite archivos propios. Los pilares no se eliminan: se desactivan.
 

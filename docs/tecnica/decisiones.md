@@ -264,4 +264,12 @@ El flujo queda en dos estados, borrador y listo para publicar. Se desactivan ban
 
 **Estado:** aceptado.
 
-El contenido estaba repartido entre `content/` y `src/content/`. Ahora todo vive en `content/`, fuera del código, y `content/general/` reúne los archivos únicos. La documentación se agrupa en producto, técnica, guías y archivo, sin numeración. Se retiran los scripts y la guía para crear el repositorio, que ya cumplieron su función; siguen en el historial de Git.
+El contenido estaba repartido entre `content/` y `src/content/`. Ahora todo vive en `content/`, fuera del código, y `content/general/` reúne los archivos únicos. La documentación se agrupa por temas, sin numeración. Se retiran los scripts y la guía para crear el repositorio, que ya cumplieron su función; siguen en el historial de Git.
+
+## ADR-041 — Retirar Métricas, Prensa y los documentos históricos
+
+**Estado:** aceptado; cierra lo que quedaba de Métricas y Prensa tras su retiro del panel.
+
+Ninguna página usaba esas dos colecciones ni podían editarse. Se eliminan sus datos, modelos y funciones. Si vuelven a hacer falta, se añaden junto con la sección que las muestre; la regla de ADR-007 sobre fuentes verificables sigue vigente. Una prueba avisa si algún archivo de `content/general` queda sin edición en el panel.
+
+También se retira `docs/archivo`. Sus pendientes vigentes pasan a `docs/producto/estado.md`; el resto sigue en el historial de Git.

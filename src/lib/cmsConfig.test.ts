@@ -8,17 +8,26 @@ const readCollection = (config: string, name: string) =>
     .find((block) => new RegExp(`^  - name: ${name}\\r?$`, 'm').test(block)) ?? '';
 
 describe('configuración del CMS', () => {
-  it('publica un panel Decap conectado mediante Git Gateway', () => {
+  it('conecta el panel con GitHub usando el permiso mínimo', () => {
     const admin = read('public/admin/index.html');
     const config = read('public/admin/config.yml');
-    const home = read('src/pages/index.astro');
 
     expect(admin).toContain('decap-cms');
-    expect(admin).toContain('netlify-identity-widget');
-    expect(home).toContain('invite_token');
-    expect(home).toContain('netlify-identity-widget');
-    expect(config).toContain('name: git-gateway');
+    expect(config).toMatch(/^backend:\r?\n {2}name: github\r?\n/);
+    expect(config).toContain('  repo: ManuelTZ/lead-unmsm-web');
+    expect(config).toContain('  branch: main');
+    expect(config).toContain('  site_domain: lead-unmsm.netlify.app');
+    expect(config).toContain('  auth_scope: public_repo');
     expect(config).toContain('publish_mode: editorial_workflow');
+  });
+
+  it('retira el acceso anterior y no guarda claves de la OAuth App', () => {
+    const files = ['public/admin/index.html', 'public/admin/config.yml', 'src/pages/index.astro'];
+
+    for (const content of files.map(read)) {
+      expect(content).not.toMatch(/netlify-identity|git-gateway|invite_token/);
+      expect(content).not.toMatch(/client_?(id|secret)/i);
+    }
   });
 
   it.each(['site', 'home', 'contact', 'popups', 'partners'])(

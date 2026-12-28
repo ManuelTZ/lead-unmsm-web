@@ -28,7 +28,7 @@ Aprobado con cambios. La arquitectura estática es adecuada; los fallos estaban 
 
 ## Pendiente
 
-1. **Reemplazo de Git Gateway.** Requiere decisión del equipo y acceso a Netlify.
+1. **Reemplazo de Git Gateway.** Resuelto en código por ADR-038; falta crear la OAuth App y activarla en Netlify.
 2. **Astro 7 y Vitest 5.** Quedan 12 alertas de `npm audit` en herramientas de desarrollo que solo se resuelven con cambios de versión mayor.
 3. **Aviso de privacidad del formulario.** Recoge nombre y correo; el texto debe aprobarlo LEAD UNMSM.
 4. **Contenido real.** Fotos, cifras verificables, integrantes, aliados y formas de colaboración.

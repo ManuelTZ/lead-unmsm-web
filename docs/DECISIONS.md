@@ -235,3 +235,13 @@ La base vuelve a carbón y rosa, como pide `AGENTS.md`. El campo rosa claro se r
 **Dependencia:** `@fontsource-variable/archivo` (licencia OFL). Aloja la tipografía en el sitio, sin peticiones a terceros; el archivo principal pesa unos 103 KB.
 
 **Pendiente:** la validación con 5–8 personas de `docs/09-ux-research-plan.md` no se ha hecho.
+
+## ADR-038 — Los editores entran con su cuenta de GitHub
+
+**Estado:** aceptado; reemplaza Identity y Git Gateway de ADR-016 y resuelve el pendiente de ADR-036.
+
+Netlify declaró obsoleto Git Gateway. Decap pasa a su conexión directa con GitHub y Netlify se limita a completar el inicio de sesión. Contenido, formularios y flujo editorial no cambian.
+
+El costo es que cada editor necesita una cuenta de GitHub con permiso de escritura en el repositorio. A cambio, cada cambio queda a nombre de su autor y el relevo anual se resuelve en un solo lugar. El panel pide el permiso `public_repo`, suficiente mientras el repositorio sea público.
+
+**Pendiente:** proteger `main` para exigir las pruebas antes de fusionar, comprobando que no impida publicar desde el panel.

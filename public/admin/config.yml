@@ -1,6 +1,11 @@
 backend:
-  name: git-gateway
+  name: github
+  repo: ManuelTZ/lead-unmsm-web
   branch: main
+  # Proyecto de Netlify que guarda la OAuth App; permite entrar también desde vistas previas.
+  site_domain: lead-unmsm.netlify.app
+  # Permiso mínimo mientras el repositorio sea público. Si pasa a privado, usar "repo".
+  auth_scope: public_repo
 
 locale: es
 publish_mode: editorial_workflow

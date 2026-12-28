@@ -52,7 +52,7 @@ Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto of
    | ------------------ | ------ |
    | `PUBLIC_PROTOTYPE` | `true` |
 
-5. Pulsa **Save and Deploy**. Si no pudiste elegir la rama, el primer intento usará `main` y fallará: cámbiala en **Settings → Build → Branch control** y vuelve a desplegar.
+5. Pulsa **Save and Deploy**. Si no pudiste elegir la rama, el primer intento usará `main` y fallará con `Missing script: "deploy:cloudflare"`. Cámbiala en **Settings → Build → Branch control** y sube un cambio a `feat/cloudflare`: eso inicia la publicación.
 6. Desactiva **Enable Preview Builds** en el mismo lugar. Así los borradores del panel no gastan minutos.
 7. Copia la dirección final, parecida a `https://lead-unmsm.TU-CUENTA.workers.dev`. Agrégala como variable de build `PUBLIC_SITE_URL` y vuelve a desplegar.
 

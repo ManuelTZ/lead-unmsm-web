@@ -1,5 +1,10 @@
 ---
+import { siteConfig } from '@/config/site';
 import { contactContent } from '@/data/contact';
+
+const externalUrl = siteConfig.contactFormUrl;
+const honeypot = externalUrl ? '_gotcha' : 'empresa-web';
+const netlifyForm = externalUrl ? {} : { 'data-netlify': 'true', 'netlify-honeypot': honeypot };
 ---
 
 <section class="section petal" id="contacto" aria-labelledby="contact-title">
@@ -13,13 +18,13 @@ import { contactContent } from '@/data/contact';
       class="contact-form"
       name="contacto-lead-unmsm"
       method="POST"
-      action="/gracias"
-      data-netlify="true"
-      netlify-honeypot="empresa-web"
+      action={externalUrl || '/gracias'}
+      data-external={externalUrl ? '' : undefined}
+      {...netlifyForm}
     >
-      <input type="hidden" name="form-name" value="contacto-lead-unmsm" />
+      {!externalUrl && <input type="hidden" name="form-name" value="contacto-lead-unmsm" />}
       <p hidden>
-        <label>No completar este campo: <input name="empresa-web" autocomplete="off" /></label>
+        <label>No completar este campo: <input name={honeypot} autocomplete="off" /></label>
       </p>
 
       <div class="field full-width">
@@ -65,9 +70,38 @@ import { contactContent } from '@/data/contact';
       </div>
 
       <button class="button button-primary" type="submit">Enviar Mensaje</button>
+      <p class="contact-status" role="alert" hidden></p>
     </form>
   </div>
 </section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-external]');
+  const button = form?.querySelector('button');
+  const status = form?.querySelector<HTMLElement>('.contact-status');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!button || !status || button.disabled) return;
+
+    button.disabled = true;
+    status.hidden = true;
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new FormData(form),
+    }).catch(() => null);
+
+    if (response?.ok) {
+      window.location.assign('/gracias');
+      return;
+    }
+    status.textContent =
+      'No pudimos enviar tu mensaje. Lo que escribiste sigue aquí: inténtalo de nuevo en unos minutos.';
+    status.hidden = false;
+    button.disabled = false;
+  });
+</script>
 
 <style>
   .contact-form {
@@ -107,6 +141,10 @@ import { contactContent } from '@/data/contact';
   }
   .contact-form .button {
     justify-self: start;
+  }
+  .contact-status {
+    margin: 0;
+    font-weight: 650;
   }
   @media (max-width: 560px) {
     .contact-form .button {

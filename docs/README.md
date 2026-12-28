@@ -3,6 +3,7 @@
 | Si quieres…                               | Lee                                                                      |
 | ----------------------------------------- | ------------------------------------------------------------------------ |
 | Publicar contenido o administrar accesos  | [Panel y publicación](guias/panel-y-publicacion.md)                      |
+| Pasar la web de Netlify a Cloudflare      | [Mudanza a Cloudflare](guias/mudanza-a-cloudflare.md)                    |
 | Hacer un cambio en el código              | [Cómo contribuir](../CONTRIBUTING.md)                                    |
 | Entender cómo está construida la web      | [Arquitectura](tecnica/arquitectura.md)                                  |
 | Cambiar colores, tipografía o composición | [Sistema visual](tecnica/sistema-visual.md)                              |

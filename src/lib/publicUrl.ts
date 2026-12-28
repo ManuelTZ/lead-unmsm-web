@@ -30,3 +30,11 @@ export function normalizeLinkedInUrl(value: unknown): string {
   const { hostname } = new URL(normalized);
   return hostname === 'linkedin.com' || hostname.endsWith('.linkedin.com') ? normalized : '';
 }
+
+export function normalizeFormspreeUrl(value?: string): string {
+  const normalized = normalizePublicUrl(value);
+  if (!normalized) return '';
+
+  const { hostname, pathname } = new URL(normalized);
+  return hostname === 'formspree.io' && /^\/f\/\w+$/.test(pathname) ? normalized : '';
+}

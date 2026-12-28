@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
+process.env.PUBLIC_CONTACT_FORM_URL = 'https://formspree.io/f/ejemplo';
+
 // Compila el sitio con contenido de ejemplo para probar estados que el contenido real aún no tiene.
 export default defineConfig({
   output: 'static',

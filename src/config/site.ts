@@ -1,4 +1,8 @@
-import { normalizeGoogleFormsUrl, normalizePublicUrl } from '@/lib/publicUrl';
+import {
+  normalizeFormspreeUrl,
+  normalizeGoogleFormsUrl,
+  normalizePublicUrl,
+} from '@/lib/publicUrl';
 import siteContent from '@content/general/site.json';
 
 /** El panel elimina del archivo los campos opcionales que se dejan vacíos. */
@@ -30,6 +34,7 @@ export const siteConfig = {
     height: 909,
     alt: 'Composición editorial abstracta en carbón y rosa sobre liderazgo, STEM y conexión.',
   },
+  contactFormUrl: normalizeFormspreeUrl(import.meta.env.PUBLIC_CONTACT_FORM_URL),
   prototype: import.meta.env.PUBLIC_PROTOTYPE !== 'false',
   applicationOpen,
   applicationFormUrl: applicationOpen

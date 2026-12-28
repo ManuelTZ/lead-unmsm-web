@@ -24,6 +24,7 @@ Los componentes no deberían saber si el contenido viene de archivos locales, Sa
 ## Capas
 
 - `src/pages`: rutas.
+- `worker`: acceso al panel cuando la web se publica en Cloudflare.
 - `src/components`: UI reutilizable.
 - `content`: contenido editable en JSON. Eventos, noticias, equipo y pilares tienen un archivo por entrada; `content/general` reúne portada, contacto, aliados, avisos y datos del sitio.
 - `src/data`: lectura, validación y orden del contenido.

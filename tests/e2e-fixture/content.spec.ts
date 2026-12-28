@@ -176,3 +176,42 @@ test('ninguna página desborda horizontalmente', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('el formulario externo confirma el envío y conserva el mensaje si falla', async ({ page }) => {
+  let status = 500;
+  const sent: string[] = [];
+  await page.route('https://formspree.io/**', async (route) => {
+    sent.push(route.request().postData() ?? '');
+    await route.fulfill({
+      status,
+      json: { ok: status === 200 },
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    });
+  });
+  await page.goto('/alianzas');
+  // El aviso emergente de ejemplo cubre la página hasta que se cierra.
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /cerrar/i })
+    .click();
+
+  const form = page.locator('form[name="contacto-lead-unmsm"]');
+  await expect(form).toHaveAttribute('action', /^https:\/\/formspree\.io\/f\//);
+  await expect(form).not.toHaveAttribute('data-netlify');
+  await page.getByLabel('Nombre Completo').fill('Ana');
+  await page.getByLabel('Correo Electrónico').fill('ana@example.com');
+  await page.getByLabel('Asunto').selectOption({ index: 1 });
+  await page.getByLabel('Mensaje').fill('Hola, equipo');
+
+  const button = form.getByRole('button');
+  await button.click();
+  await expect(form.getByRole('alert')).toContainText('No pudimos enviar');
+  await expect(page.getByLabel('Mensaje')).toHaveValue('Hola, equipo');
+  await expect(button).toBeEnabled();
+
+  status = 200;
+  await button.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mensaje recibido' })).toBeVisible();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toContain('Hola, equipo');
+});

@@ -41,4 +41,14 @@ for (const key of ['PUBLIC_APPLICATION_FORM_URL', 'PUBLIC_APPLICATION_DEADLINE']
   }
 }
 
+if (
+  process.env.WORKERS_CI &&
+  !/^https:\/\/formspree\.io\/f\/\w+$/.test(process.env.PUBLIC_CONTACT_FORM_URL ?? '')
+) {
+  console.error(
+    '❌ Falta PUBLIC_CONTACT_FORM_URL en Cloudflare. Sin ella, los mensajes de contacto se perderían.',
+  );
+  process.exit(1);
+}
+
 console.log('✅ Repo doctor: estructura, marca y configuración base correctas.');

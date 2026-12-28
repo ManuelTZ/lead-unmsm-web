@@ -9,3 +9,5 @@ dist-fixture/
 playwright-report/
 test-results/
 coverage/
+.wrangler/
+.dev.vars*

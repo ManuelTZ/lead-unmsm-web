@@ -183,6 +183,7 @@ collection_groups:
                 widget: datetime
                 required: true
                 type: date
+                hint: Elígela antes de guardar por primera vez, porque forma parte de la dirección.
               - label: Hora de inicio
                 name: startTime
                 widget: string
@@ -308,6 +309,7 @@ collection_groups:
                 widget: datetime
                 required: true
                 type: date
+                default: '{{now}}'
               - label: Autor
                 name: author
                 widget: string

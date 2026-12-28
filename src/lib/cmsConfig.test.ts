@@ -292,6 +292,9 @@ describe('contenido editable', () => {
     }
     expect(field('events.date').type).toBe('date');
     expect(field('news.publishedAt').type).toBe('date');
+    // La fecha forma parte de la dirección: sin ella, un borrador recibe una al azar.
+    expect(field('news.publishedAt').default).toBe('{{now}}');
+    expect(field('events.date').hint).toMatch(/antes de guardar/);
   });
 
   it('relaciona integrantes y eventos con los pilares', () => {

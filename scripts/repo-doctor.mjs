@@ -41,15 +41,4 @@ for (const key of ['PUBLIC_APPLICATION_FORM_URL', 'PUBLIC_APPLICATION_DEADLINE']
   }
 }
 
-const { formUrl = '' } = JSON.parse(readFileSync(resolve('content/general/contact.json'), 'utf8'));
-if (
-  process.env.WORKERS_CI &&
-  !/^https:\/\/(forms\.gle|docs\.google\.com\/forms)\/\S+$/.test(formUrl.trim())
-) {
-  console.error(
-    '❌ Falta el formulario de Google en content/general/contact.json. En Cloudflare, sin él los mensajes de contacto se perderían.',
-  );
-  process.exit(1);
-}
-
 console.log('✅ Repo doctor: estructura, marca y configuración base correctas.');

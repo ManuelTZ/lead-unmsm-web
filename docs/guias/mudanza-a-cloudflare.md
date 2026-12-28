@@ -13,6 +13,8 @@ Usa cuentas de LEAD, no personales. Las claves se pegan solo donde indica cada p
 
 ## 1. Formulario de Google
 
+Puede hacerse después. Mientras falte, en Cloudflare la sección de contacto ofrece Instagram y LinkedIn.
+
 1. Con la cuenta de Google de LEAD, crea un formulario en [forms.google.com](https://forms.google.com) llamado `Contacto LEAD UNMSM`.
 2. Agrega estas preguntas, todas obligatorias:
 
@@ -102,13 +104,13 @@ Se entra al panel desde la dirección principal. Si cambia, por ejemplo al conec
 
 ## Si algo falla
 
-| Mensaje                         | Causa                                                           |
-| ------------------------------- | --------------------------------------------------------------- |
-| Falta el formulario de Google   | `formUrl` está vacío o no es un enlace de Google Forms          |
-| Faltan las claves de GitHub     | Los dos secretos del paso 3 no están guardados                  |
-| `redirect_uri` no coincide      | La Callback URL no es idéntica a la dirección usada             |
-| El inicio de sesión venció      | Pasaron más de 10 minutos o el navegador bloquea las cookies    |
-| No tienes acceso al repositorio | La persona no es colaboradora o la aplicación no está instalada |
+| Mensaje                                  | Causa                                                           |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| Contáctanos muestra Instagram y LinkedIn | Aún no se guardó el enlace del formulario de Google             |
+| Faltan las claves de GitHub              | Los dos secretos del paso 3 no están guardados                  |
+| `redirect_uri` no coincide               | La Callback URL no es idéntica a la dirección usada             |
+| El inicio de sesión venció               | Pasaron más de 10 minutos o el navegador bloquea las cookies    |
+| No tienes acceso al repositorio          | La persona no es colaboradora o la aplicación no está instalada |
 
 Para volver atrás basta con seguir usando la dirección de Netlify.
 

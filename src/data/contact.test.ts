@@ -7,7 +7,18 @@ const loadWith = async (content: unknown) => {
 };
 
 describe('contacto editable', () => {
-  afterEach(() => vi.doUnmock('@content/general/contact.json'));
+  afterEach(() => {
+    vi.doUnmock('@content/general/contact.json');
+    vi.unstubAllEnvs();
+  });
+
+  it('no ofrece el formulario propio en Cloudflare, donde los mensajes se perderían', async () => {
+    vi.stubEnv('WORKERS_CI', '');
+    expect((await loadWith({})).usesOwnForm).toBe(true);
+    expect((await loadWith({ formUrl: 'https://forms.gle/abc123' })).usesOwnForm).toBe(false);
+    vi.stubEnv('WORKERS_CI', '1');
+    expect((await loadWith({})).usesOwnForm).toBe(false);
+  });
 
   it('usa el formulario de Google cuando su enlace es válido', async () => {
     const formUrl = 'https://forms.gle/abc123';

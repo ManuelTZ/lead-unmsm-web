@@ -1,24 +1,43 @@
 ---
+import { siteConfig } from '@/config/site';
 import { contactContent } from '@/data/contact';
 
-const { formUrl } = contactContent;
+const { formUrl, usesOwnForm } = contactContent;
+const { instagram, linkedin } = siteConfig.socials;
 ---
 
 <section class="section petal" id="contacto" aria-labelledby="contact-title">
   <div class="container split">
     <div class="contact-copy">
       <h2 class="section-title" id="contact-title">{contactContent.title}</h2>
-      {!formUrl && <p class="section-copy">{contactContent.introduction}</p>}
+      {usesOwnForm && <p class="section-copy">{contactContent.introduction}</p>}
     </div>
 
     {
-      formUrl ? (
+      !usesOwnForm ? (
         <div class="contact-link">
           <p class="section-copy">{contactContent.introduction}</p>
-          <a class="button button-primary" href={formUrl} target="_blank" rel="noreferrer">
-            Escríbenos
-          </a>
-          <p>Se abre un formulario de Google en otra pestaña.</p>
+          {formUrl ? (
+            <>
+              <a class="button button-primary" href={formUrl} target="_blank" rel="noreferrer">
+                Escríbenos
+              </a>
+              <p>Se abre un formulario de Google en otra pestaña.</p>
+            </>
+          ) : (
+            <div class="actions">
+              {instagram && (
+                <a class="button button-primary" href={instagram} target="_blank" rel="noreferrer">
+                  Escríbenos por Instagram
+                </a>
+              )}
+              {linkedin && (
+                <a class="button button-secondary" href={linkedin} target="_blank" rel="noreferrer">
+                  Escríbenos por LinkedIn
+                </a>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <form

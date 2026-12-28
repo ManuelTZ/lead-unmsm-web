@@ -1,0 +1,15 @@
+{
+  "name": "LEAD UNMSM",
+  "description": "Comunidad universitaria orientada a STEM, liderazgo, innovación e impacto.",
+  "application": {
+    "open": true,
+    "formUrl": "https://forms.gle/convocatoria-ejemplo",
+    "deadline": "2099-12-31T18:00"
+  },
+  "leadPeruUrl": "https://www.leadmindset.org/",
+  "socials": {
+    "instagram": "https://www.instagram.com/lead_unmsm/",
+    "linkedin": "https://www.linkedin.com/company/lead-unmsm",
+    "tiktok": ""
+  }
+}

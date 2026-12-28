@@ -4,14 +4,17 @@ Este sistema es deliberadamente simple. La Fase 7 puede cambiar detalles sin rom
 
 ## Paleta
 
-- `ink-950`: `#08080B` — fondo principal.
-- `ink-900`: `#111116` — superficies.
-- `ink-800`: `#1B1B22` — bordes/superficies elevadas.
+La fuente de verdad es `src/styles/global.css`.
+
+- `ink-950`: `#07111F` — fondo principal.
+- `ink-900`: `#0B1728` — superficies.
+- `ink-800`: `#172940` — bordes/superficies elevadas.
+- `ink-700`: `#2A405F` — bordes de tarjetas y controles.
 - `rose-500`: `#E83E78` — acción principal.
 - `rose-700`: `#A6164F` — estados profundos.
 - `rose-200`: `#F7B8CF` — detalles suaves.
 - `white`: `#F7F7F8` — texto principal.
-- `muted`: `#A7A7B0` — texto secundario.
+- `muted`: `#A7B7CB` — texto secundario.
 
 ## Reglas
 

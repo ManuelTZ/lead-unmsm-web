@@ -128,7 +128,7 @@ Noticias usa el mismo widget datetime sin hora que Eventos y persiste publishedA
 
 **Estado:** aceptado.
 
-La portada permite elegir desde Decap entre ningún fondo, una imagen o un video local subido a `public/uploads`. El video usa una imagen de portada opcional, carga solo metadatos y no se reproduce cuando el usuario prefiere movimiento reducido. La animación decorativa usa una única esfera difuminada de gran tamaño que aparece y desaparece en tres zonas durante un ciclo de veinticuatro segundos. Cada cambio amplio de posición sucede cuando la luz está apagada y, mientras está visible, solo conserva una deriva mínima para producir una respiración lenta del fondo sin recorridos perceptibles ni saltos. Una capa adicional genera 65 estrellas pequeñas y blancas con gradientes radiales, en dos profundidades y sin recursos externos. El campo estrellado incrementa su visibilidad un 5 %, titila con dos ritmos suaves y aplica un parallax limitado de hasta nueve píxeles al mover el puntero o desplazarse por la portada. Ambas capas son decorativas, no exponen contenido semántico y todo el movimiento se desactiva con `prefers-reduced-motion`.
+La portada permite elegir desde Decap entre ningún fondo, una imagen o un video local subido a `public/uploads`. El video usa una imagen de portada opcional, carga solo metadatos y no se reproduce cuando el usuario prefiere movimiento reducido. La animación decorativa usa una única esfera difuminada de gran tamaño que aparece y desaparece en tres zonas durante un ciclo de veinticuatro segundos. Cada cambio amplio de posición sucede cuando la luz está apagada y, mientras está visible, solo conserva una deriva mínima para producir una respiración lenta del fondo sin recorridos perceptibles ni saltos. El campo estrellado combina 65 estrellas principales con 220 puntos profundos generados de forma determinista en posiciones, tamaños, tonos y luminosidades diferentes, evitando mosaicos o cuadrículas visibles sin depender de imágenes externas. Solo una parte de esas estrellas titila y cada una usa un ritmo y desfase distinto. Las tres profundidades aplican un parallax progresivo de hasta nueve píxeles al mover el puntero y veintidós al desplazarse por la portada. Todas las capas son decorativas, no exponen contenido semántico y el movimiento se desactiva con `prefers-reduced-motion`.
 
 ## ADR-022 — Imágenes editoriales locales con texto alternativo
 
@@ -177,3 +177,49 @@ Métricas y Prensa se retiran de Decap porque el equipo no observa una correspon
 **Estado:** aceptado.
 
 Los encabezados de Eventos, Noticias, Nosotros y Alianzas usan lenguaje institucional dirigido al visitante. Se retiran de Nosotros y Alianzas los bloques estáticos que describían objetivos de implementación, copy provisional o categorías sin contenido real; la página solo muestra información pública útil y colecciones que sí corresponden con una fuente editorial comprobable.
+
+## ADR-030 — Los pilares relacionan estructura, integrantes y eventos
+
+**Estado:** aceptado.
+
+LEAD UNMSM se modela como el único chapter del sitio y sus áreas operativas como pilares editoriales estables. El Consejo Ejecutivo se obtiene de los cargos de Presidencia, Vicepresidencia y Chief of Staff; las direcciones y demás integrantes se relacionan con un pilar mediante su slug. Los eventos aceptan varios pilares responsables para representar actividades colaborativas, mientras una lista vacía identifica una actividad institucional.
+
+Nosotros funciona como mapa de la organización y cada pilar tiene una página que reúne su propósito, dirección, integrantes y eventos relacionados. Eventos conserva la agenda global y reutiliza las mismas relaciones para filtrar y enlazar contenidos. Los periodos y estados activos permiten realizar el relevo anual sin borrar el historial ni duplicar datos entre páginas.
+
+## ADR-031 — Inscripción a eventos y postulación son acciones independientes
+
+**Estado:** aceptado.
+
+El botón de un evento depende solo de su formulario y de su fecha; el estado de la convocatoria general ya no lo bloquea. Inicio muestra “Postula a LEAD” cuando la convocatoria está abierta y tiene un formulario válido, y lo retira al vencer el plazo. Un plazo sin zona horaria se interpreta en hora de Lima y uno sin hora vale hasta el final de ese día.
+
+## ADR-032 — El estado y el orden de los eventos se derivan de su fecha
+
+**Estado:** aceptado.
+
+Un evento “próximo” pasa a “finalizado” cuando termina su fecha en Lima, aunque nadie lo edite. Se calcula al compilar y se corrige en el navegador si el evento terminó después del último despliegue. Los próximos se ordenan del más cercano al más lejano; los anteriores y las noticias, del más reciente al más antiguo. La hora es opcional y, sin hora de fin, el calendario recibe un evento de día completo para no inventar su duración.
+
+## ADR-033 — Un campo opcional vacío equivale a no tenerlo
+
+**Estado:** aceptado; amplía ADR-017.
+
+Los campos vaciados en el CMS se eliminan antes de validar, por lo que ya no ocultan la entrada completa. Un horario o un enlace de LinkedIn inválido se retira sin ocultar el evento o a la persona. Cuando una entrada sí debe omitirse, el build escribe una advertencia `[contenido]` con el archivo y los campos por revisar.
+
+## ADR-034 — La web solo muestra cargos ocupados
+
+**Estado:** aceptado; ajusta ADR-030.
+
+Nosotros omite los cargos sin titular en lugar de repetir “Por anunciar”. El Consejo Ejecutivo aparece cuando tiene al menos una persona activa.
+
+## ADR-035 — Las pruebas de interfaz usan también contenido de ejemplo
+
+**Estado:** aceptado.
+
+`npm run build:fixture` compila el sitio con `tests/fixtures` en `dist-fixture/`, que nunca se publica. Así se prueban eventos, equipo, aliados, popups y convocatoria aunque el contenido real esté vacío, y una edición editorial no altera esas pruebas.
+
+## ADR-036 — Panel con versión fija y cabeceras de seguridad
+
+**Estado:** aceptado.
+
+Decap CMS se carga en una versión exacta con hash de integridad; actualizarlo exige cambiar ambos valores. Netlify publica cabeceras contra iframes externos, detección de tipos y envío de formularios a terceros. La política no restringe todavía los scripts porque el sitio usa scripts y estilos en línea. Netlify, CI y desarrollo usan Node 22 desde `.nvmrc`.
+
+**Pendiente:** Netlify declara obsoleto Git Gateway y solo corregirá fallos graves de seguridad. Antes de sumar editores hay que decidir su reemplazo.

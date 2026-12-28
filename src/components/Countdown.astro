@@ -2,18 +2,11 @@
 interface Props {
   deadline: string;
   label?: string;
-  isOpen?: boolean;
 }
-const { deadline, label = 'Convocatoria', isOpen = true } = Astro.props;
+const { deadline, label = 'Convocatoria' } = Astro.props;
 ---
 
-<section
-  class="countdown"
-  data-countdown
-  data-deadline={deadline}
-  data-open={String(isOpen)}
-  aria-label={label}
->
+<section class="countdown" data-countdown data-deadline={deadline} aria-label={label}>
   <p class="eyebrow">{label}</p>
   <div class="units" data-units hidden role="timer" aria-label="Tiempo restante">
     <span><b data-days>0</b><small>días</small></span>
@@ -21,9 +14,8 @@ const { deadline, label = 'Convocatoria', isOpen = true } = Astro.props;
     <span><b data-minutes>0</b><small>min</small></span>
     <span><b data-seconds>0</b><small>seg</small></span>
   </div>
-  <p class="muted" data-status role="status" aria-atomic="true">
-    {isOpen ? 'Fecha pendiente de configurar.' : 'Actualmente no hay convocatoria abierta.'}
-  </p>
+  <p class="muted" data-status role="status" aria-atomic="true">Convocatoria abierta.</p>
+  <div class="countdown-action" data-countdown-action><slot /></div>
 </section>
 
 <script>
@@ -31,26 +23,18 @@ const { deadline, label = 'Convocatoria', isOpen = true } = Astro.props;
 
   document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((root) => {
     const deadline = root.dataset.deadline ?? '';
-    const isOpen = root.dataset.open === 'true';
     const units = root.querySelector<HTMLElement>('[data-units]');
     const status = root.querySelector<HTMLElement>('[data-status]');
 
     const render = () => {
       if (!status || !units) return false;
 
-      if (!isOpen) {
-        units.hidden = true;
-        status.hidden = false;
-        status.textContent = 'Actualmente no hay convocatoria abierta.';
-        return false;
-      }
-
       const state = getCountdownState(deadline);
 
       if (!state.isValid) {
         units.hidden = true;
         status.hidden = false;
-        status.textContent = 'Fecha pendiente de configurar.';
+        status.textContent = 'Convocatoria abierta.';
         return false;
       }
 
@@ -58,6 +42,7 @@ const { deadline, label = 'Convocatoria', isOpen = true } = Astro.props;
         units.hidden = true;
         status.hidden = false;
         status.textContent = 'La convocatoria ha cerrado.';
+        root.querySelector('[data-countdown-action]')?.remove();
         return false;
       }
 
@@ -85,6 +70,9 @@ const { deadline, label = 'Convocatoria', isOpen = true } = Astro.props;
 <style>
   .countdown {
     padding: 18px 0 0;
+  }
+  .countdown-action {
+    margin-top: 20px;
   }
   .units {
     display: grid;

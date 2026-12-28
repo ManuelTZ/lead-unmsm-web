@@ -1,18 +1,15 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
-test('el popup configurado se cierra y no reaparece durante la sesión', async ({ page }) => {
+const { items } = JSON.parse(readFileSync('src/content/popups.json', 'utf8')) as {
+  items: Array<{ enabled: boolean; message: string }>;
+};
+
+test('ningún popup publicado contiene texto de demostración', async ({ page }) => {
+  expect(
+    items.filter(({ enabled, message }) => enabled && /demostraci[oó]n/i.test(message)),
+  ).toEqual([]);
+
   await page.goto('/alianzas');
-
-  const popup = page.getByRole('dialog', { name: 'Conversemos sobre alianzas' });
-  await expect(popup).toBeVisible();
-  await expect(popup.getByRole('link', { name: 'Ir a contacto' })).toHaveAttribute(
-    'href',
-    '/#contacto',
-  );
-
-  await popup.getByRole('button', { name: 'Cerrar aviso' }).click();
-  await expect(popup).toBeHidden();
-
-  await page.reload();
-  await expect(popup).toBeHidden();
+  await expect(page.getByText(/popup es de demostración/)).toHaveCount(0);
 });

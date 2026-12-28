@@ -1,0 +1,170 @@
+---
+import PillarIcon from '@/components/PillarIcon.astro';
+import type { Member, Pillar } from '@/models/content';
+
+interface Props {
+  pillar: Pillar;
+  director?: Member;
+  variant?: 'full' | 'compact';
+}
+
+const { pillar, director, variant = 'full' } = Astro.props;
+---
+
+<article
+  class:list={['pillar-card', { compact: variant === 'compact' }]}
+  data-pillar-card={variant === 'full' ? '' : undefined}
+  data-home-pillar={variant === 'compact' ? '' : undefined}
+>
+  <div class="pillar-card-top">
+    <span class="pillar-icon"><PillarIcon icon={pillar.icon} /></span>
+    <span class="pillar-order" aria-hidden="true">{String(pillar.order).padStart(2, '0')}</span>
+  </div>
+  <div class="pillar-copy">
+    <h3>{pillar.name}</h3>
+    <p>{pillar.summary}</p>
+  </div>
+  {
+    director && (
+      <p class="pillar-director">
+        <span>Dirección del pilar</span>
+        <strong>{director.name}</strong>
+      </p>
+    )
+  }
+  <a class="pillar-link" href={`/nosotros/pilares/${pillar.slug}`}>
+    Conocer {pillar.name}<span aria-hidden="true">↗</span>
+  </a>
+</article>
+
+<style>
+  .pillar-card {
+    position: relative;
+    display: flex;
+    min-height: 340px;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--ink-700);
+    border-radius: calc(var(--radius) + 4px);
+    padding: 24px;
+    background:
+      radial-gradient(circle at 90% 5%, rgba(232, 62, 120, 0.11), transparent 32%), var(--ink-900);
+  }
+
+  .pillar-card::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--rose-300), transparent 68%);
+    content: '';
+  }
+
+  .pillar-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .pillar-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border: 1px solid rgba(240, 125, 164, 0.34);
+    border-radius: 14px;
+    background: rgba(232, 62, 120, 0.08);
+    color: var(--rose-200);
+  }
+
+  .pillar-order {
+    color: rgba(247, 247, 248, 0.22);
+    font-size: 1.7rem;
+    font-weight: 900;
+    letter-spacing: -0.06em;
+  }
+
+  .pillar-copy {
+    margin-top: 28px;
+  }
+
+  h3 {
+    max-width: 15ch;
+    margin: 0;
+    font-size: 1.55rem;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+
+  .pillar-copy p {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .pillar-director {
+    display: grid;
+    gap: 2px;
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--ink-800);
+  }
+
+  .pillar-director span {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .pillar-director strong {
+    font-size: 0.92rem;
+  }
+
+  .pillar-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+    color: var(--rose-200);
+    font-size: 0.86rem;
+    font-weight: 850;
+    text-decoration: none;
+  }
+
+  .pillar-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .pillar-card:focus-within {
+    border-color: var(--rose-300);
+  }
+
+  .compact {
+    min-height: 285px;
+  }
+
+  @media (hover: hover) {
+    .pillar-card {
+      transition:
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(240, 125, 164, 0.64);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pillar-card {
+      transition: none;
+    }
+  }
+</style>

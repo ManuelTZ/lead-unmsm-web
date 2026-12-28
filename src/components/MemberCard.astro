@@ -1,0 +1,158 @@
+---
+import { getInitials } from '@/lib/initials';
+import type { Member } from '@/models/content';
+
+interface Props {
+  member: Member;
+  featured?: boolean;
+}
+
+const { member, featured = false } = Astro.props;
+---
+
+<article class:list={['member-card', { featured }]} data-member>
+  {
+    member.imageSrc ? (
+      <img
+        src={member.imageSrc}
+        alt={`Fotografía de ${member.name}`}
+        width="640"
+        height="640"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="member-monogram" aria-hidden="true">
+        {getInitials(member.name)}
+      </div>
+    )
+  }
+  <div class="member-copy">
+    <p class="member-role">{member.roleLabel ?? (featured ? 'Dirección' : 'Integrante')}</p>
+    <h3>{member.name}</h3>
+    <p class="member-term">Gestión {member.term}</p>
+    {member.bio && <p class="member-bio">{member.bio}</p>}
+    {
+      member.linkedinUrl && (
+        <a
+          href={member.linkedinUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Ver perfil de ${member.name} en LinkedIn`}
+        >
+          Ver perfil en LinkedIn <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .member-card {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--ink-700);
+    border-radius: calc(var(--radius) + 3px);
+    background: var(--ink-900);
+  }
+
+  .member-card img,
+  .member-monogram {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .member-card img {
+    display: block;
+    object-fit: cover;
+  }
+
+  .member-monogram {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 70% 20%, rgba(232, 62, 120, 0.16), transparent 35%), var(--ink-850);
+    color: rgba(247, 247, 248, 0.3);
+    font-size: 3rem;
+    font-weight: 900;
+  }
+
+  .member-copy {
+    padding: 22px;
+  }
+
+  .member-role {
+    margin: 0;
+    color: var(--rose-300);
+    font-size: 0.74rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 10px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.12;
+  }
+
+  .member-term,
+  .member-bio {
+    color: var(--muted);
+  }
+
+  .member-term {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+  }
+
+  .member-bio {
+    margin: 16px 0 0;
+    font-size: 0.92rem;
+  }
+
+  a {
+    display: inline-flex;
+    gap: 5px;
+    margin-top: 16px;
+    color: var(--rose-200);
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .featured {
+    grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .featured img,
+  .featured .member-monogram {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 260px;
+  }
+
+  .featured .member-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 4vw, 42px);
+  }
+
+  .featured h3 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+  }
+
+  @media (max-width: 600px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+
+    .featured img,
+    .featured .member-monogram {
+      min-height: auto;
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

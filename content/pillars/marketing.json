@@ -1,0 +1,7 @@
+{
+  "name": "Marketing",
+  "summary": "Comunica el propósito, las actividades y los resultados del chapter con claridad y consistencia.",
+  "icon": "megaphone",
+  "order": 6,
+  "active": true
+}

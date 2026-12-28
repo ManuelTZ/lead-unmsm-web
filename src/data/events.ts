@@ -1,61 +1,67 @@
 import type { LeadEvent } from '@/models/content';
-import { isLocalMediaPath } from '@/lib/media';
+import { withCurrentStatus } from '@/data/eventAgenda';
+import {
+  addSlugsFromPaths,
+  hasValidOptionalImage,
+  isIsoDate,
+  isNonEmptyString,
+  isOptional,
+  keepValidEntries,
+  listFailedChecks,
+  toEntries,
+  type RawEntry,
+} from '@/lib/contentFields';
+import { getTodayInLima } from '@/lib/date';
 
-const eventModes = new Set<LeadEvent['mode']>(['Presencial', 'Virtual', 'Híbrido']);
-const eventStatuses = new Set<LeadEvent['status']>(['upcoming', 'past']);
+const eventModes = new Set<unknown>(['Presencial', 'Virtual', 'Híbrido']);
+const eventStatuses = new Set<unknown>(['upcoming', 'past']);
 
-const isNonEmptyString = (value: unknown): value is string =>
-  typeof value === 'string' && value.trim().length > 0;
+const isTime = (value: unknown): value is string =>
+  typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 
-const isIsoDate = (value: unknown): value is string =>
-  isNonEmptyString(value) &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(`${value}T12:00:00Z`));
+const isUniqueSlugList = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.every(isNonEmptyString) &&
+  new Set<unknown>(value).size === value.length;
 
-const hasValidOptionalImage = (event: Record<string, unknown>): boolean =>
-  event.imageSrc === undefined && event.imageAlt === undefined
-    ? true
-    : isLocalMediaPath(event.imageSrc) && isNonEmptyString(event.imageAlt);
-
-const isLeadEvent = (value: unknown): value is LeadEvent => {
-  if (!value || typeof value !== 'object') return false;
-
-  const event = value as Record<string, unknown>;
-
-  return (
-    isNonEmptyString(event.slug) &&
-    isNonEmptyString(event.title) &&
-    isIsoDate(event.date) &&
-    eventModes.has(event.mode as LeadEvent['mode']) &&
-    isNonEmptyString(event.location) &&
-    isNonEmptyString(event.excerpt) &&
-    eventStatuses.has(event.status as LeadEvent['status']) &&
-    hasValidOptionalImage(event) &&
-    (event.registrationUrl === undefined || typeof event.registrationUrl === 'string') &&
-    (event.isDemo === undefined || typeof event.isDemo === 'boolean')
-  );
+/** Un horario mal escrito se retira: no debe ocultar el evento completo. */
+const omitInvalidSchedule = ({ startTime, endTime, ...event }: RawEntry): RawEntry => {
+  if (!isTime(startTime)) return event;
+  return isTime(endTime) && endTime > startTime
+    ? { ...event, startTime, endTime }
+    : { ...event, startTime };
 };
+
+const findInvalidFields = (event: RawEntry): string[] =>
+  listFailedChecks({
+    slug: isNonEmptyString(event.slug),
+    title: isNonEmptyString(event.title),
+    date: isIsoDate(event.date),
+    mode: eventModes.has(event.mode),
+    location: isNonEmptyString(event.location),
+    excerpt: isNonEmptyString(event.excerpt),
+    status: eventStatuses.has(event.status),
+    'imageSrc/imageAlt': hasValidOptionalImage(event),
+    pillarSlugs: isOptional(event.pillarSlugs, isUniqueSlugList),
+    registrationUrl: isOptional(event.registrationUrl, isNonEmptyString),
+    isDemo: isOptional(event.isDemo, (value) => typeof value === 'boolean'),
+  });
 
 export const parseEvents = (items: unknown): LeadEvent[] =>
-  Array.isArray(items) ? items.filter(isLeadEvent) : [];
-
-const slugFromPath = (path: string): string => {
-  const filename = path.split(/[\\/]/).at(-1) ?? '';
-  return filename.replace(/\.json$/i, '');
-};
+  keepValidEntries(
+    'el evento',
+    toEntries(items).map(omitInvalidSchedule),
+    findInvalidFields,
+  ) as unknown as LeadEvent[];
 
 export const parseEventFiles = (files: Record<string, unknown>): LeadEvent[] =>
-  parseEvents(
-    Object.entries(files).map(([path, event]) =>
-      event && typeof event === 'object'
-        ? { ...(event as Record<string, unknown>), slug: slugFromPath(path) }
-        : event,
-    ),
-  );
+  parseEvents(addSlugsFromPaths(files));
 
-const eventFiles = import.meta.glob('../../content/events/*.json', {
+const eventFiles = import.meta.glob('@content/events/*.json', {
   eager: true,
   import: 'default',
 });
 
-export const events = parseEventFiles(eventFiles);
+const today = getTodayInLima();
+
+export const events = parseEventFiles(eventFiles).map((event) => withCurrentStatus(event, today));

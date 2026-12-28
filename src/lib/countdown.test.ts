@@ -31,4 +31,20 @@ describe('getCountdownState', () => {
       seconds: 0,
     });
   });
+
+  it('interpreta una fecha sin zona horaria como hora de Lima', () => {
+    const now = new Date('2026-12-31T22:00:00Z');
+
+    expect(getCountdownState('2026-12-31T18:00', now)).toMatchObject({
+      hours: 1,
+      isExpired: false,
+    });
+    expect(getCountdownState('2026-12-31T18:00:00', now)).toMatchObject({ hours: 1 });
+  });
+
+  it('mantiene abierta la convocatoria hasta el final del último día', () => {
+    const lastNight = new Date('2027-01-01T04:00:00Z');
+
+    expect(getCountdownState('2026-12-31', lastNight).isExpired).toBe(false);
+  });
 });

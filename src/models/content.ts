@@ -4,12 +4,15 @@ export interface LeadEvent {
   slug: string;
   title: string;
   date: string;
+  startTime?: string;
+  endTime?: string;
   mode: EventMode;
   location: string;
   excerpt: string;
   registrationUrl?: string;
   imageSrc?: string;
   imageAlt?: string;
+  pillarSlugs?: string[];
   status: 'upcoming' | 'past';
   isDemo?: boolean;
 }
@@ -39,10 +42,29 @@ export interface Partner {
   isDemo?: boolean;
 }
 
-export interface Member {
+export type PillarIcon = 'briefcase' | 'network' | 'academy' | 'women' | 'community' | 'megaphone';
+
+export interface Pillar {
+  slug: string;
   name: string;
-  role: string;
-  area?: string;
+  summary: string;
+  icon: PillarIcon;
+  order: number;
+  active: boolean;
+}
+
+export type MemberPositionType =
+  'president' | 'vice-president' | 'chief-of-staff' | 'director' | 'member';
+
+export interface Member {
+  slug: string;
+  name: string;
+  positionType: MemberPositionType;
+  pillarSlug?: string;
+  roleLabel?: string;
+  term: string;
+  active: boolean;
+  order: number;
   bio?: string;
   imageSrc?: string;
   linkedinUrl?: string;

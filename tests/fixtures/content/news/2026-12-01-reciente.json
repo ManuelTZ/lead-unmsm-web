@@ -1,0 +1,10 @@
+{
+  "title": "Noticia reciente",
+  "publishedAt": "2026-12-01",
+  "excerpt": "Resumen de ejemplo.",
+  "author": "Equipo",
+  "category": "Comunidad",
+  "body": ["Párrafo."],
+  "imageSrc": "/brand/lead-mark.png",
+  "imageAlt": "Isotipo de LEAD UNMSM"
+}

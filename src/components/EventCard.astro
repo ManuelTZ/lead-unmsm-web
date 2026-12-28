@@ -1,13 +1,19 @@
 ---
-import type { LeadEvent } from '@/models/content';
+import type { LeadEvent, Pillar } from '@/models/content';
 import { formatDate } from '@/lib/date';
 interface Props {
   event: LeadEvent;
+  pillars?: Pillar[];
 }
-const { event } = Astro.props;
+const { event, pillars = [] } = Astro.props;
 ---
 
-<article class="card event-card">
+<article
+  class="card event-card"
+  data-event-card
+  data-event-date={event.date}
+  data-event-pillars={pillars.map(({ slug }) => slug).join(' ')}
+>
   {
     event.imageSrc && event.imageAlt && (
       <a class="event-image" href={`/eventos/${event.slug}`} tabindex="-1" aria-hidden="true">
@@ -17,10 +23,26 @@ const { event } = Astro.props;
   }
   <div class="event-copy">
     <div class="event-top">
-      <span class="tag">{event.mode}</span>
+      <div class="event-badges">
+        <span class="tag">{event.mode}</span>
+        <span class:list={['status', event.status]} data-event-status>
+          {event.status === 'upcoming' ? 'Próximo' : 'Finalizado'}
+        </span>
+      </div>
       {event.isDemo && <span class="demo">DEMO</span>}
     </div>
-    <p class="date">{formatDate(event.date)}</p>
+    {
+      pillars.length > 0 && (
+        <ul class="pillar-tags" aria-label="Pilares organizadores">
+          {pillars.map((pillar) => (
+            <li>
+              <a href={`/nosotros/pilares/${pillar.slug}`}>{pillar.name}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="date">{formatDate(event.date)}{event.startTime && `, ${event.startTime}`}</p>
     <h3><a href={`/eventos/${event.slug}`}>{event.title}</a></h3>
     <p class="muted">{event.excerpt}</p>
     <p class="location">{event.location}</p>
@@ -56,6 +78,52 @@ const { event } = Astro.props;
     display: flex;
     justify-content: space-between;
     gap: 12px;
+  }
+  .event-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .status {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    border: 1px solid var(--ink-700);
+    border-radius: 999px;
+    padding: 4px 9px;
+    color: #dce7f5;
+    background: rgba(42, 64, 95, 0.3);
+    font-size: 0.72rem;
+    font-weight: 850;
+  }
+  .status.upcoming {
+    border-color: rgba(93, 211, 157, 0.38);
+    color: #b8f1d7;
+    background: rgba(27, 113, 75, 0.14);
+  }
+  .pillar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pillar-tags a {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    border-radius: 999px;
+    padding: 4px 9px;
+    color: var(--rose-200);
+    background: rgba(232, 62, 120, 0.09);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .pillar-tags a:focus-visible {
+    position: relative;
+    z-index: 1;
   }
   .demo {
     color: #7e7e88;

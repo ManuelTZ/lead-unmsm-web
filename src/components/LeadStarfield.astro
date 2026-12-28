@@ -1,4 +1,61 @@
+---
+const createSeededRandom = (seed: number) => {
+  let state = seed;
+
+  return () => {
+    state += 0x6d2b79f5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
+  };
+};
+
+const random = createSeededRandom(0x4c454144);
+const starColors = ['255 255 255', '220 233 255', '205 224 255', '246 221 235'];
+const starPoints = Array.from({ length: 220 }, () => {
+  const bright = random() > 0.84;
+  const twinkles = random() > 0.78;
+  const opacity = bright ? 0.68 + random() * 0.24 : 0.24 + random() * 0.36;
+  const size = bright ? 1.35 + random() * 1.15 : 0.68 + random() * 0.72;
+  const duration = 4.8 + random() * 6.4;
+  const delay = -random() * duration;
+  const lowOpacity = Math.max(0.12, opacity * (0.42 + random() * 0.14));
+  const highOpacity = Math.min(0.98, opacity + 0.25 + random() * 0.12);
+  const color = starColors[Math.floor(random() * starColors.length)];
+
+  return {
+    bright,
+    twinkles,
+    style: [
+      `--star-x: ${(8 + random() * 84).toFixed(3)}%`,
+      `--star-y: ${(8 + random() * 84).toFixed(3)}%`,
+      `--star-size: ${size.toFixed(2)}px`,
+      `--star-opacity: ${opacity.toFixed(3)}`,
+      `--star-twinkle-low: ${lowOpacity.toFixed(3)}`,
+      `--star-twinkle-high: ${highOpacity.toFixed(3)}`,
+      `--star-duration: ${duration.toFixed(2)}s`,
+      `--star-delay: ${delay.toFixed(2)}s`,
+      `--star-color: ${color}`,
+    ].join(';'),
+  };
+});
+---
+
 <div class="starfield" data-lead-stars aria-hidden="true">
+  <span class="star-layer stars-dust" data-star-layer="dust">
+    {
+      starPoints.map((star) => (
+        <span
+          class:list={['star-point', { bright: star.bright, twinkles: star.twinkles }]}
+          data-star-point
+          data-star-bright={star.bright ? '' : undefined}
+          data-star-twinkle={star.twinkles ? '' : undefined}
+          style={star.style}
+        />
+      ))
+    }
+  </span>
   <span class="star-layer stars-far" data-star-layer="far"></span>
   <span class="star-layer stars-near" data-star-layer="near"></span>
 </div>
@@ -20,12 +77,15 @@
         const heroRect = hero.getBoundingClientRect();
         const scrollProgress = Math.min(Math.max(-heroRect.top / heroRect.height, 0), 1);
 
-        starfield.style.setProperty('--stars-far-x', `${(pointerX * 3).toFixed(2)}px`);
-        starfield.style.setProperty('--stars-far-y', `${(pointerY * 2).toFixed(2)}px`);
-        starfield.style.setProperty('--stars-far-scroll', `${(scrollProgress * 4).toFixed(2)}px`);
-        starfield.style.setProperty('--stars-near-x', `${(pointerX * 7).toFixed(2)}px`);
-        starfield.style.setProperty('--stars-near-y', `${(pointerY * 4.5).toFixed(2)}px`);
-        starfield.style.setProperty('--stars-near-scroll', `${(scrollProgress * 9).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-dust-x', `${(pointerX * 6).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-dust-y', `${(pointerY * 4).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-dust-scroll', `${(scrollProgress * 6).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-far-x', `${(pointerX * 11).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-far-y', `${(pointerY * 7).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-far-scroll', `${(scrollProgress * 12).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-near-x', `${(pointerX * 18).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-near-y', `${(pointerY * 12).toFixed(2)}px`);
+        starfield.style.setProperty('--stars-near-scroll', `${(scrollProgress * 22).toFixed(2)}px`);
         animationFrame = 0;
       };
 
@@ -57,6 +117,9 @@
 
 <style>
   .starfield {
+    --stars-dust-x: 0px;
+    --stars-dust-y: 0px;
+    --stars-dust-scroll: 0px;
     --stars-far-x: 0px;
     --stars-far-y: 0px;
     --stars-far-scroll: 0px;
@@ -68,9 +131,15 @@
     z-index: 1;
     inset: 0;
     overflow: hidden;
+    contain: paint;
     pointer-events: none;
-    opacity: 0.756;
-    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.92) 68%, transparent 100%);
+    opacity: 0.82;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      rgba(0, 0, 0, 0.96) 68%,
+      rgba(0, 0, 0, 0.46) 100%
+    );
   }
 
   .star-layer {
@@ -78,8 +147,45 @@
     inset: -12%;
     background-repeat: no-repeat;
     mix-blend-mode: screen;
-    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
+  }
+
+  .stars-dust {
+    background-image: none;
+    filter: none;
+    mix-blend-mode: normal;
+    transform: translate3d(
+      var(--stars-dust-x),
+      calc(var(--stars-dust-y) + var(--stars-dust-scroll)),
+      0
+    );
+    animation: none;
+    will-change: transform;
+  }
+
+  .star-point {
+    position: absolute;
+    top: var(--star-y);
+    left: var(--star-x);
+    display: block;
+    width: var(--star-size);
+    height: var(--star-size);
+    border-radius: 50%;
+    background: rgb(var(--star-color));
+    box-shadow: none;
+    opacity: var(--star-opacity);
+    transform: translate(-50%, -50%);
+  }
+
+  .star-point.bright {
+    box-shadow:
+      0 0 4px rgb(var(--star-color) / 0.62),
+      0 0 10px rgb(var(--star-color) / 0.24);
+  }
+
+  .star-point.twinkles {
+    animation: point-twinkle var(--star-duration) ease-in-out var(--star-delay) infinite;
   }
 
   .stars-far {
@@ -186,6 +292,17 @@
     }
   }
 
+  @keyframes point-twinkle {
+    0%,
+    100% {
+      opacity: var(--star-twinkle-low);
+    }
+
+    48% {
+      opacity: var(--star-twinkle-high);
+    }
+  }
+
   @keyframes star-twinkle-near {
     0%,
     100% {
@@ -203,7 +320,7 @@
 
   @media (max-width: 640px) {
     .starfield {
-      opacity: 0.609;
+      opacity: 0.7;
     }
 
     .stars-near {
@@ -216,6 +333,10 @@
       animation: none;
       transition: none;
       transform: none;
+    }
+
+    .star-point.twinkles {
+      animation: none;
     }
   }
 </style>

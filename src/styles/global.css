@@ -18,6 +18,10 @@
 * {
   box-sizing: border-box;
 }
+/* Los estilos de un componente no deben volver a mostrar un elemento oculto. */
+[hidden] {
+  display: none !important;
+}
 html {
   scroll-behavior: smooth;
   background: var(--ink-950);

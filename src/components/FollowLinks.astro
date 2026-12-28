@@ -1,0 +1,30 @@
+---
+import { siteConfig } from '@/config/site';
+
+const { instagram, linkedin } = siteConfig.socials;
+const links = [
+  [instagram, 'Seguir en Instagram'],
+  [linkedin, 'Seguir en LinkedIn'],
+].filter(([url]) => Boolean(url));
+---
+
+{
+  links.length > 0 && (
+    <div class="follow-links" data-follow-links>
+      {links.map(([url, label]) => (
+        <a class="button button-secondary" href={url} target="_blank" rel="noreferrer">
+          {label}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .follow-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+</style>

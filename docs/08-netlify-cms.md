@@ -9,7 +9,7 @@ La web está preparada para publicarse como sitio estático en Netlify y adminis
 - portada;
 - eventos y enlaces de inscripción;
 - noticias;
-- integrantes y alianzas;
+- estructura ejecutiva, pilares, integrantes y alianzas;
 - popups con imagen opcional;
 - fotografías y otros archivos subidos a `public/uploads`.
 
@@ -52,6 +52,10 @@ Los asuntos se editan desde **Contenido institucional → Contáctanos — Inici
 ## Organización del panel
 
 El panel usa los mismos nombres principales que la web y añade iconos para reconocer Inicio, Eventos, Noticias, Nosotros, Alianzas, Contacto y Popups. En **Inicio → Secciones de Inicio** cada bloque puede añadirse, reordenarse, ocultarse o eliminarse. Los tipos disponibles reutilizan los datos oficiales de Eventos, Noticias y Equipo, por lo que no duplican contenido. Métricas y Prensa no aparecen como opciones editoriales mientras no tengan una correspondencia confiable con la vista pública.
+
+La estructura de **Nosotros** se administra mediante dos colecciones: **Pilares** y **Equipo**. Cada integrante define su cargo, periodo, orden y, cuando corresponde, el pilar al que pertenece. Presidencia, Vicepresidencia y Chief of Staff se dejan sin pilar y debe existir una sola persona activa en cada cargo; las direcciones e integrantes seleccionan uno. En el periodo se escribe solo el año o rango porque la web añade la palabra “Gestión”. Los eventos pueden asociarse con uno o varios pilares, y esa única relación alimenta tanto la agenda general como las páginas de cada pilar; si no se selecciona ninguno, el evento se considera institucional. Un registro histórico no debe borrarse: se desactiva para conservar el relevo anual sin mostrarlo como equipo vigente.
+
+Los eventos admiten hora de inicio y fin (hora de Lima) y pasan solos a “finalizado” al terminar su fecha. Si una entrada publicada no aparece en la web, busca `[contenido]` en el registro del deploy: indica el archivo y los campos por corregir.
 
 ## Antes del lanzamiento indexable
 

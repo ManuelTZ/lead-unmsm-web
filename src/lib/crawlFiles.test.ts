@@ -7,6 +7,7 @@ describe('buildPublicPaths', () => {
       buildPublicPaths({
         eventSlugs: ['innovation-day', 'innovation-day'],
         newsSlugs: ['radar-stem'],
+        pillarSlugs: ['lead-academia', 'lead-academia'],
       }),
     ).toEqual([
       '/',
@@ -14,6 +15,7 @@ describe('buildPublicPaths', () => {
       '/eventos/',
       '/eventos/innovation-day/',
       '/nosotros/',
+      '/nosotros/pilares/lead-academia/',
       '/noticias/',
       '/noticias/radar-stem/',
     ]);

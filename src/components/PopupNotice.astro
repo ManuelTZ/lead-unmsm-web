@@ -72,7 +72,7 @@ const actionIsExternal = popup?.actionUrl?.startsWith('https://') ?? false;
     };
 
     popup.querySelector('[data-popup-close]')?.addEventListener('click', () => popup.close());
-    popup.querySelector('[data-popup-action]')?.addEventListener('click', markDismissed);
+    popup.querySelector('[data-popup-action]')?.addEventListener('click', () => popup.close());
     popup.addEventListener('close', markDismissed);
 
     if (!wasDismissed) {

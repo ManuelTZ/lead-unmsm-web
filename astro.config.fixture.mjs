@@ -1,0 +1,21 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'astro/config';
+
+const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
+
+// Compila el sitio con contenido de ejemplo para probar estados que el contenido real aún no tiene.
+export default defineConfig({
+  output: 'static',
+  outDir: './dist-fixture',
+  vite: {
+    resolve: {
+      alias: [
+        { find: '@content', replacement: path('./tests/fixtures/content') },
+        {
+          find: /^@\/content\/(partners|popups|site)\.json$/,
+          replacement: `${path('./tests/fixtures/site')}/$1.json`,
+        },
+      ],
+    },
+  },
+});

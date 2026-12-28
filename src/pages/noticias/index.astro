@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import FollowLinks from '@/components/FollowLinks.astro';
 import NewsCard from '@/components/NewsCard.astro';
 import { contentRepository } from '@/services/content/repository';
 const news = await contentRepository.listNews();
@@ -28,9 +29,8 @@ const news = await contentRepository.listNews();
         ) : (
           <div class="empty-state" role="status">
             <h2>Todavía no hay noticias publicadas.</h2>
-            <p class="muted">
-              Las novedades aparecerán aquí cuando el equipo editorial publique la primera.
-            </p>
+            <p class="muted">Mientras tanto, compartimos nuestras novedades en redes.</p>
+            <FollowLinks />
           </div>
         )
       }

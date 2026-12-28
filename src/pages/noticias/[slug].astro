@@ -10,7 +10,7 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 ---
 
-<BaseLayout title={article.title} description={article.excerpt}>
+<BaseLayout title={article.title} description={article.excerpt} image={article} type="article">
   <article class="section">
     <div class="container article">
       <a class="back" href="/noticias">← Volver a noticias</a>

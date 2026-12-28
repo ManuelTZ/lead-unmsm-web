@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ApplicationCTA from '@/components/ApplicationCTA.astro';
+import EventActions from '@/components/EventActions.astro';
+import PillarIcon from '@/components/PillarIcon.astro';
+import { getEventPillars } from '@/data/organization';
 import { formatDate } from '@/lib/date';
-import { resolveEventRegistrationUrl } from '@/lib/eventRegistration';
 import { contentRepository } from '@/services/content/repository';
 
 export async function getStaticPaths() {
@@ -11,16 +12,35 @@ export async function getStaticPaths() {
 }
 
 const { event } = Astro.props;
-const registrationUrl = resolveEventRegistrationUrl(event);
+const schedule = [event.startTime, event.endTime].filter(Boolean).join(' a ');
+const pillars = (await contentRepository.listPillars()).filter(({ active }) => active);
+const eventPillars = getEventPillars(event, pillars);
 ---
 
-<BaseLayout title={event.title} description={event.excerpt}>
-  <article class="section">
+<BaseLayout title={event.title} description={event.excerpt} image={event}>
+  <article class="section" data-event-detail data-event-date={event.date}>
     <div class="container detail">
       <a class="back" href="/eventos">← Todos los eventos</a>
       <p class="eyebrow">{event.mode} · {formatDate(event.date)}</p>
       <h1 class="section-title">{event.title}</h1>
       <p class="lead">{event.excerpt}</p>
+      <div class="card info">
+        <div><span>Lugar</span><strong>{event.location}</strong></div>
+        {
+          schedule && (
+            <div>
+              <span>Hora de Lima</span>
+              <strong>{schedule}</strong>
+            </div>
+          )
+        }
+        <div>
+          <span>Estado</span>
+          <strong data-event-status>{event.status === 'upcoming' ? 'Próximo' : 'Finalizado'}</strong
+          >
+        </div>
+      </div>
+      {event.status === 'upcoming' && <EventActions event={event} />}
       {
         event.imageSrc && event.imageAlt && (
           <img
@@ -33,14 +53,25 @@ const registrationUrl = resolveEventRegistrationUrl(event);
           />
         )
       }
-      <div class="card info">
-        <div><span>Lugar</span><strong>{event.location}</strong></div><div>
-          <span>Estado</span><strong
-            >{event.status === 'upcoming' ? 'Próximo' : 'Finalizado'}</strong
-          >
-        </div>
-      </div>
-      {event.status === 'upcoming' && <ApplicationCTA label="Inscribirme" url={registrationUrl} />}
+      {
+        eventPillars.length > 0 && (
+          <section class="organizers" aria-labelledby="organizers-title" data-event-organizers>
+            <p class="eyebrow">Estructura LEAD</p>
+            <h2 id="organizers-title">Organizado por</h2>
+            <div class="organizer-list">
+              {eventPillars.map((pillar) => (
+                <a href={`/nosotros/pilares/${pillar.slug}`}>
+                  <span class="organizer-icon">
+                    <PillarIcon icon={pillar.icon} />
+                  </span>
+                  <span>{pillar.name}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
       {
         event.isDemo && (
           <p class="muted">Evento de demostración. Sustituir por información oficial.</p>
@@ -49,6 +80,13 @@ const registrationUrl = resolveEventRegistrationUrl(event);
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  import { archiveFinishedEvents } from '@/lib/eventFreshness';
+
+  archiveFinishedEvents();
+</script>
+
 <style>
   .detail {
     max-width: 850px;
@@ -75,7 +113,8 @@ const registrationUrl = resolveEventRegistrationUrl(event);
   }
   .info {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
     margin: 28px 0;
   }
   .info div {
@@ -89,10 +128,49 @@ const registrationUrl = resolveEventRegistrationUrl(event);
   .info strong {
     font-size: 1.05rem;
   }
+  .organizers {
+    margin: 42px 0;
+    padding-top: 34px;
+    border-top: 1px solid var(--ink-800);
+  }
+  .organizers h2 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+  .organizer-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .organizer-list a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--ink-700);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--ink-900);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .organizer-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(232, 62, 120, 0.1);
+    color: var(--rose-200);
+  }
+  .organizer-icon :global(svg) {
+    width: 21px;
+    height: 21px;
+  }
   @media (max-width: 640px) {
-    .info {
+    .organizer-list {
       grid-template-columns: 1fr;
-      gap: 18px;
     }
   }
 </style>

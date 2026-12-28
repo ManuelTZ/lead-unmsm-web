@@ -2,6 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(path, 'utf8');
+const readCollection = (config: string, name: string) =>
+  config
+    .split(/\r?\n(?=  - name: )/)
+    .find((block) => new RegExp(`^  - name: ${name}\\r?$`, 'm').test(block)) ?? '';
 
 describe('configuración del CMS', () => {
   it('publica un panel Decap conectado mediante Git Gateway', () => {
@@ -17,7 +21,7 @@ describe('configuración del CMS', () => {
     expect(config).toContain('publish_mode: editorial_workflow');
   });
 
-  it.each(['site', 'home', 'contact', 'popups', 'members', 'partners'])(
+  it.each(['site', 'home', 'contact', 'popups', 'partners'])(
     'expone la colección administrable %s',
     (collection) => {
       const config = read('public/admin/config.yml');
@@ -125,6 +129,70 @@ describe('configuración del CMS', () => {
     expect(config).toContain("slug: '{{fields.publishedAt}}-{{slug}}'");
     expect(config).not.toContain('file: src/content/news.json');
     expect(existsSync('src/content/news.json')).toBe(false);
+  });
+
+  it('configura Pilares como colección administrable de archivos', () => {
+    const config = read('public/admin/config.yml');
+    const pillars = readCollection(config, 'pillars');
+
+    expect(pillars).toContain('label_singular: Pilar');
+    expect(pillars).toContain('folder: content/pillars');
+    expect(pillars).toContain('create: true');
+    expect(pillars).toContain('{ label: Nombre, name: name, widget: string, required: true }');
+    expect(pillars).toContain('{ label: Resumen, name: summary, widget: text, required: true }');
+    expect(pillars).toContain('name: icon');
+    expect(pillars).toContain('widget: select');
+    expect(pillars).toContain('{ label: Portafolio, value: briefcase }');
+    expect(pillars).toContain('{ label: Red, value: network }');
+    expect(pillars).toContain('{ label: Academia, value: academy }');
+    expect(pillars).toContain('{ label: Mujeres, value: women }');
+    expect(pillars).toContain('{ label: Comunidad, value: community }');
+    expect(pillars).toContain('{ label: Difusión, value: megaphone }');
+    expect(pillars).toContain('name: active');
+    expect(pillars).toContain('name: order');
+    expect(pillars).toContain('widget: number');
+  });
+
+  it('configura Equipo como colección relacionada con Pilares', () => {
+    const config = read('public/admin/config.yml');
+    const members = readCollection(config, 'members');
+
+    expect(members).toContain('folder: content/members');
+    expect(members).toContain('create: true');
+    expect(config).not.toContain('file: src/content/members.json');
+    expect(members).toContain('{ label: Presidencia, value: president }');
+    expect(members).toContain('{ label: Vicepresidencia, value: vice-president }');
+    expect(members).toContain('{ label: Chief of Staff, value: chief-of-staff }');
+    expect(members).toContain('{ label: Dirección de pilar, value: director }');
+    expect(members).toContain('{ label: Integrante, value: member }');
+    expect(members).toContain('name: pillarSlug');
+    expect(members).toContain('collection: pillars');
+    expect(members).toContain("value_field: '{{slug}}'");
+    expect(members).toContain('required: false');
+    expect(members).toContain('name: roleLabel');
+    expect(members).toContain('name: term');
+    expect(members).toContain('name: active');
+    expect(members).toContain('name: order');
+    expect(members).toContain('name: bio');
+    expect(members).toContain('name: imageSrc');
+    expect(members).toContain('name: linkedinUrl');
+    expect(members).toContain('Dirección de pilar e Integrante requieren seleccionar un Pilar.');
+    expect(members).toContain(
+      'Mantén una sola persona activa en Presidencia, Vicepresidencia y Chief of Staff.',
+    );
+  });
+
+  it('permite asociar cada evento con uno o varios Pilares', () => {
+    const config = read('public/admin/config.yml');
+    const events = readCollection(config, 'events');
+
+    expect(events).toContain('name: pillarSlugs');
+    expect(events).toContain('collection: pillars');
+    expect(events).toContain('multiple: true');
+    expect(events).toContain('required: false');
+    expect(events).toContain(
+      'Puede quedar vacío para un evento institucional organizado por todo el chapter.',
+    );
   });
 
   it('exige los datos necesarios para publicar un evento', () => {

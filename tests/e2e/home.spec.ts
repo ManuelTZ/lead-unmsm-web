@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const configuredHomeSections = (
   JSON.parse(readFileSync('src/content/home.json', 'utf8')) as {
@@ -11,6 +12,14 @@ const applicationOpen = (
     application: { open: boolean };
   }
 ).application.open;
+const teamSectionEnabled = configuredHomeSections.some(({ sectionType }) => sectionType === 'team');
+const activePillarCount = readdirSync('content/pillars')
+  .filter((file) => file.endsWith('.json'))
+  .map(
+    (file) =>
+      JSON.parse(readFileSync(join('content/pillars', file), 'utf8')) as { active: boolean },
+  )
+  .filter(({ active }) => active).length;
 
 test('home muestra navegación y CTA principal', async ({ page }) => {
   await page.goto('/');
@@ -28,8 +37,7 @@ test('home muestra la animación decorativa configurada desde el CMS', async ({
   await expect(stars).toBeVisible();
   await expect(stars).toHaveAttribute('aria-hidden', 'true');
   const starLayers = stars.locator('[data-star-layer]');
-  await expect(starLayers).toHaveCount(2);
-  await expect(starLayers.first()).toHaveCSS('background-image', /radial-gradient/);
+  await expect(starLayers).toHaveCount(3);
   const visibleStarCount = await starLayers.evaluateAll((layers) =>
     layers.reduce(
       (total, layer) =>
@@ -38,10 +46,31 @@ test('home muestra la animación decorativa configurada desde el CMS', async ({
     ),
   );
   expect(visibleStarCount).toBeGreaterThanOrEqual(64);
-  await expect(stars).toHaveCSS('opacity', isMobile ? '0.609' : '0.756');
+  await expect(stars).toHaveCSS('opacity', isMobile ? '0.7' : '0.82');
 
+  const dustStars = stars.locator('[data-star-layer="dust"]');
   const farStars = stars.locator('[data-star-layer="far"]');
   const nearStars = stars.locator('[data-star-layer="near"]');
+  await expect(dustStars).toHaveCSS('background-image', 'none');
+  await expect(dustStars).toHaveCSS('filter', 'none');
+  await expect(dustStars).toHaveCSS('mix-blend-mode', 'normal');
+  const starPoints = dustStars.locator('[data-star-point]');
+  await expect(starPoints).toHaveCount(220);
+  const uniquePositions = await starPoints.evaluateAll(
+    (points) =>
+      new Set(
+        points.map(
+          (point) =>
+            `${point.style.getPropertyValue('--star-x')}:${point.style.getPropertyValue('--star-y')}`,
+        ),
+      ).size,
+  );
+  expect(uniquePositions).toBeGreaterThanOrEqual(215);
+  await expect(dustStars.locator('[data-star-bright]')).not.toHaveCount(0);
+  const twinklingStars = dustStars.locator('[data-star-twinkle]');
+  expect(await twinklingStars.count()).toBeGreaterThanOrEqual(40);
+  await expect(twinklingStars.first()).toHaveCSS('animation-name', 'point-twinkle');
+  await expect(dustStars).toHaveCSS('animation-name', 'none');
   await expect(farStars).toHaveCSS('animation-name', 'star-twinkle-far');
   await expect(nearStars).toHaveCSS('animation-name', 'star-twinkle-near');
 
@@ -50,21 +79,27 @@ test('home muestra la animación decorativa configurada desde el CMS', async ({
   expect(heroBox).not.toBeNull();
   await page.mouse.move(heroBox!.x + heroBox!.width * 0.8, heroBox!.y + heroBox!.height * 0.45);
   await expect
-    .poll(() =>
-      stars.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue('--stars-near-x').trim(),
+    .poll(async () =>
+      Math.abs(
+        Number.parseFloat(
+          await stars.evaluate((element) =>
+            getComputedStyle(element).getPropertyValue('--stars-near-x'),
+          ),
+        ),
       ),
     )
-    .not.toBe('0px');
+    .toBeGreaterThan(4);
 
   await page.evaluate(() => window.scrollTo(0, 360));
   await expect
-    .poll(() =>
-      stars.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue('--stars-near-scroll').trim(),
+    .poll(async () =>
+      Number.parseFloat(
+        await stars.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue('--stars-near-scroll'),
+        ),
       ),
     )
-    .not.toBe('0px');
+    .toBeGreaterThan(8);
 
   const animation = page.locator('[data-lead-animation]');
   await expect(animation).toBeVisible();
@@ -83,11 +118,12 @@ test('el fondo estrellado respeta la preferencia de movimiento reducido', async 
 
   const stars = page.locator('[data-lead-stars]');
   const layers = stars.locator('[data-star-layer]');
-  await expect(layers).toHaveCount(2);
-  await expect(layers.first()).toHaveCSS('animation-name', 'none');
-  await expect(layers.last()).toHaveCSS('animation-name', 'none');
-  await expect(layers.first()).toHaveCSS('transform', 'none');
-  await expect(layers.last()).toHaveCSS('transform', 'none');
+  await expect(layers).toHaveCount(3);
+  for (const layer of await layers.all()) {
+    await expect(layer).toHaveCSS('animation-name', 'none');
+    await expect(layer).toHaveCSS('transform', 'none');
+  }
+  await expect(stars.locator('[data-star-twinkle]').first()).toHaveCSS('animation-name', 'none');
 
   const heroBox = await page.locator('.hero').boundingBox();
   expect(heroBox).not.toBeNull();
@@ -120,6 +156,19 @@ test('home respeta el orden de las secciones activadas desde el CMS', async ({ p
   for (const [index, section] of configuredHomeSections.entries()) {
     await expect(sections.nth(index)).toHaveAttribute('data-home-section', section.sectionType);
   }
+});
+
+test('home resume los pilares cuando la sección de equipo está activa', async ({ page }) => {
+  test.skip(!teamSectionEnabled, 'La sección de equipo está desactivada en la portada');
+  await page.goto('/');
+
+  const teamSection = page.locator('[data-home-section="team"]');
+  await expect(teamSection.locator('[data-home-pillar]')).toHaveCount(activePillarCount);
+  await expect(teamSection.locator('[data-member]')).toHaveCount(0);
+  await expect(teamSection.getByRole('link', { name: 'Conocer la estructura' })).toHaveAttribute(
+    'href',
+    '/nosotros',
+  );
 });
 
 test('home publica metadatos sociales coherentes', async ({ page }) => {
@@ -252,7 +301,7 @@ test('la navegación principal recorre todas las rutas institucionales', async (
     await page.locator(`a[href="${route.href}"]:visible`).first().click();
     await expect(page).toHaveURL((url) => url.pathname === route.href);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(route.heading);
-    const currentLinks = page.locator('nav a[aria-current="page"]');
+    const currentLinks = page.locator('header nav a[aria-current="page"]');
     await expect(currentLinks).toHaveCount(2);
     await expect(currentLinks.nth(0)).toHaveAttribute('href', route.href);
     await expect(currentLinks.nth(1)).toHaveAttribute('href', route.href);

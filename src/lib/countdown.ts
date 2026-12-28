@@ -16,8 +16,19 @@ const invalidState: CountdownState = {
   seconds: 0,
 };
 
+const LIMA_OFFSET = '-05:00';
+
+/** Sin zona explícita, la fecha es de Lima; sin hora, vale hasta el final de ese día. */
+const parseDeadline = (deadline: string): number => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    return Date.parse(`${deadline}T23:59:59${LIMA_OFFSET}`);
+  }
+  const hasTimeZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(deadline);
+  return Date.parse(hasTimeZone ? deadline : `${deadline}${LIMA_OFFSET}`);
+};
+
 export function getCountdownState(deadline: string, now: Date = new Date()): CountdownState {
-  const deadlineMs = Date.parse(deadline);
+  const deadlineMs = parseDeadline(deadline);
   const nowMs = now.getTime();
 
   if (!deadline || Number.isNaN(deadlineMs) || Number.isNaN(nowMs)) return invalidState;

@@ -1,6 +1,7 @@
 interface PublicPathsInput {
   eventSlugs: string[];
   newsSlugs: string[];
+  pillarSlugs: string[];
 }
 
 interface SitemapInput {
@@ -24,11 +25,16 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-export function buildPublicPaths({ eventSlugs, newsSlugs }: PublicPathsInput): string[] {
+export function buildPublicPaths({
+  eventSlugs,
+  newsSlugs,
+  pillarSlugs,
+}: PublicPathsInput): string[] {
   const paths = [
     ...staticPaths,
     ...eventSlugs.map((slug) => '/eventos/' + encodeURIComponent(slug) + '/'),
     ...newsSlugs.map((slug) => '/noticias/' + encodeURIComponent(slug) + '/'),
+    ...pillarSlugs.map((slug) => '/nosotros/pilares/' + encodeURIComponent(slug) + '/'),
   ];
 
   return [...new Set(paths)].sort();

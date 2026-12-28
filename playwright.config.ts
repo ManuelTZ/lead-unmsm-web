@@ -1,5 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const desktop = devices['Desktop Chrome'];
+const mobile = devices['Pixel 7'];
+const fixture = { testDir: './tests/e2e-fixture' };
+const fixtureURL = 'http://127.0.0.1:4322';
+const server = (command: string, url: string) => ({
+  command,
+  url,
+  reuseExistingServer: !process.env.CI,
+  timeout: 120_000,
+});
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -9,15 +20,17 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4321',
     trace: 'on-first-retry',
+    // Permite usar un navegador instalado, por ejemplo PLAYWRIGHT_CHANNEL=chrome.
+    channel: process.env.PLAYWRIGHT_CHANNEL,
   },
   projects: [
-    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'chromium-desktop', use: desktop },
+    { name: 'chromium-mobile', use: mobile },
+    { ...fixture, name: 'fixture-desktop', use: { ...desktop, baseURL: fixtureURL } },
+    { ...fixture, name: 'fixture-mobile', use: { ...mobile, baseURL: fixtureURL } },
   ],
-  webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4321',
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    server('npm run preview -- --host 127.0.0.1 --port 4321', 'http://127.0.0.1:4321'),
+    server('npm run preview:fixture -- --host 127.0.0.1 --port 4322', fixtureURL),
+  ],
 });

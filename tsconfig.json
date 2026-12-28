@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "exclude": ["dist", "dist-fixture"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

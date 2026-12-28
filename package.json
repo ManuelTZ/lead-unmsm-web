@@ -4,19 +4,21 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:fixture": "astro build --config astro.config.fixture.mjs",
     "preview": "astro preview",
+    "preview:fixture": "astro preview --config astro.config.fixture.mjs",
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "npm run build && playwright test",
+    "test:e2e": "npm run build && npm run build:fixture && playwright test",
     "test:e2e:ci": "playwright test",
     "doctor": "node scripts/repo-doctor.mjs",
     "check:links": "node scripts/check-links.mjs",

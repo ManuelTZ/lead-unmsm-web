@@ -1,4 +1,5 @@
 ---
+import ApplicationCTA from '@/components/ApplicationCTA.astro';
 import Countdown from '@/components/Countdown.astro';
 import HomeContentSections from '@/components/HomeContentSections.astro';
 import LeadHeroAnimation from '@/components/LeadHeroAnimation.astro';
@@ -6,15 +7,18 @@ import LeadStarfield from '@/components/LeadStarfield.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { homeContent } from '@/data/home';
 import { siteConfig } from '@/config/site';
+import { getCountdownState } from '@/lib/countdown';
 import { contentRepository } from '@/services/content/repository';
 
 const { heroAppearance } = homeContent;
 const hasImageBackground = heroAppearance.backgroundType === 'image';
 const hasVideoBackground = heroAppearance.backgroundType === 'video';
-const [events, news, members] = await Promise.all([
+const deadlineState = getCountdownState(siteConfig.applicationDeadline);
+const acceptsApplications = siteConfig.applicationOpen && !deadlineState.isExpired;
+const [events, news, pillars] = await Promise.all([
   contentRepository.listEvents(),
   contentRepository.listNews(),
-  contentRepository.listMembers(),
+  contentRepository.listPillars(),
 ]);
 ---
 
@@ -48,7 +52,10 @@ const [events, news, members] = await Promise.all([
       <h1>{homeContent.title}</h1>
       <p class="hero-copy">{homeContent.introduction}</p>
       <div class="hero-actions">
-        <a class="button button-primary" href={homeContent.primaryAction.href}>
+        <a
+          class:list={['button', acceptsApplications ? 'button-secondary' : 'button-primary']}
+          href={homeContent.primaryAction.href}
+        >
           {homeContent.primaryAction.label}
         </a>
         <a class="button button-secondary" href={homeContent.secondaryAction.href}>
@@ -56,16 +63,20 @@ const [events, news, members] = await Promise.all([
         </a>
       </div>
       {
-        siteConfig.applicationOpen && (
-          <Countdown
-            deadline={siteConfig.applicationDeadline}
-            isOpen={siteConfig.applicationOpen}
-          />
-        )
+        acceptsApplications &&
+          (deadlineState.isValid ? (
+            <Countdown deadline={siteConfig.applicationDeadline}>
+              <ApplicationCTA />
+            </Countdown>
+          ) : (
+            <div class="application-action">
+              <ApplicationCTA />
+            </div>
+          ))
       }
     </div>
   </section>
-  <HomeContentSections sections={homeContent.sections} {events} {news} {members} />
+  <HomeContentSections sections={homeContent.sections} {events} {news} {pillars} />
 </BaseLayout>
 
 <script is:inline>
@@ -156,6 +167,10 @@ const [events, news, members] = await Promise.all([
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 32px;
+  }
+
+  .application-action {
+    margin-top: 28px;
   }
 
   @media (max-width: 640px) {

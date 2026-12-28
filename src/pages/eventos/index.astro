@@ -1,71 +1,238 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
 import EventCard from '@/components/EventCard.astro';
+import FollowLinks from '@/components/FollowLinks.astro';
+import { selectPastEvents, selectUpcomingEvents } from '@/data/eventAgenda';
+import { getEventPillars } from '@/data/organization';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contentRepository } from '@/services/content/repository';
-const events = await contentRepository.listEvents();
-const upcoming = events.filter((event) => event.status === 'upcoming');
-const past = events.filter((event) => event.status === 'past');
+
+const [events, pillars] = await Promise.all([
+  contentRepository.listEvents(),
+  contentRepository.listPillars(),
+]);
+const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.order - b.order);
+const upcoming = selectUpcomingEvents(events);
+const past = selectPastEvents(events);
 ---
 
 <BaseLayout title="Agenda y eventos">
-  <section class="section">
+  <section class="section events-hero">
     <div class="container">
-      <p class="eyebrow">Agenda LEAD</p><h1 class="section-title">
-        Aprende, conecta y transforma ideas en acción
-      </h1><p class="section-copy">
+      <p class="eyebrow">Agenda LEAD</p>
+      <h1 class="section-title">Aprende, conecta y transforma ideas en acción</h1>
+      <p class="section-copy">
         Explora encuentros para fortalecer habilidades, compartir conocimiento y crear impacto desde
         la comunidad universitaria.
       </p>
     </div>
   </section>
+
+  {
+    events.length > 0 && (
+      <div class="filter-shell">
+        <nav
+          class="container pillar-filters"
+          aria-label="Filtrar eventos por pilar"
+          data-event-filters
+        >
+          <a class="filter-chip" href="/eventos" data-pillar-filter="" aria-current="page">
+            Todos
+          </a>
+          {activePillars.map((pillar) => (
+            <a
+              class="filter-chip"
+              href={`/eventos?pillar=${pillar.slug}`}
+              data-pillar-filter={pillar.slug}
+            >
+              {pillar.name}
+            </a>
+          ))}
+        </nav>
+      </div>
+    )
+  }
+
   {
     events.length === 0 ? (
       <section class="section toned">
         <div class="container empty-state" role="status">
           <h2>Actualmente no hay eventos programados.</h2>
-          <p class="muted">La agenda aparecerá aquí cuando el equipo publique una actividad.</p>
+          <p class="muted">
+            Anunciamos cada actividad en nuestras redes. Síguenos para enterarte de la próxima.
+          </p>
+          <FollowLinks />
         </div>
       </section>
     ) : (
       <>
-        {upcoming.length > 0 && (
-          <section class="section toned">
-            <div class="container">
-              <h2>Próximos</h2>
-              <div class="grid grid-3">
-                {upcoming.map((event) => (
-                  <EventCard event={event} />
-                ))}
-              </div>
+        <div class="filter-empty container" role="status" data-filter-empty hidden>
+          <p class="eyebrow">Agenda filtrada</p>
+          <h2>No hay eventos vinculados a este pilar.</h2>
+          <p>Prueba otro filtro o vuelve a consultar la agenda completa.</p>
+        </div>
+        <section class="section toned" data-event-section hidden={upcoming.length === 0}>
+          <div class="container">
+            <h2>Próximos</h2>
+            <div class="grid grid-3" data-upcoming-events>
+              {upcoming.map((event) => (
+                <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+              ))}
             </div>
-          </section>
-        )}
-        {past.length > 0 && (
-          <section class="section">
-            <div class="container">
-              <h2>Archivo</h2>
-              <div class="grid grid-3">
-                {past.map((event) => (
-                  <EventCard event={event} />
-                ))}
-              </div>
+          </div>
+        </section>
+        <section class="section" data-event-section hidden={past.length === 0}>
+          <div class="container">
+            <h2>Eventos anteriores</h2>
+            <div class="grid grid-3" data-past-events>
+              {past.map((event) => (
+                <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+              ))}
             </div>
-          </section>
-        )}
+          </div>
+        </section>
       </>
     )
   }
 </BaseLayout>
+
+<script>
+  import { archiveFinishedEvents } from '@/lib/eventFreshness';
+
+  archiveFinishedEvents();
+
+  const filterNavigation = document.querySelector('[data-event-filters]');
+
+  if (filterNavigation instanceof HTMLElement) {
+    const filterLinks = Array.from(
+      filterNavigation.querySelectorAll<HTMLAnchorElement>('[data-pillar-filter]'),
+    );
+    const eventCards = Array.from(document.querySelectorAll<HTMLElement>('[data-event-card]'));
+    const eventSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-event-section]'),
+    );
+    const emptyState = document.querySelector<HTMLElement>('[data-filter-empty]');
+    const validPillars = new Set(
+      filterLinks.map((link) => link.dataset.pillarFilter).filter(Boolean),
+    );
+
+    const applyFilter = (requestedPillar: string) => {
+      const pillar = validPillars.has(requestedPillar) ? requestedPillar : '';
+      let visibleEvents = 0;
+
+      for (const link of filterLinks) {
+        const isCurrent = (link.dataset.pillarFilter ?? '') === pillar;
+        if (isCurrent) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+
+      for (const card of eventCards) {
+        const cardPillars = (card.dataset.eventPillars ?? '').split(' ').filter(Boolean);
+        const isVisible = !pillar || cardPillars.includes(pillar);
+        card.hidden = !isVisible;
+        if (isVisible) visibleEvents += 1;
+      }
+
+      for (const section of eventSections) {
+        section.hidden = !Array.from(
+          section.querySelectorAll<HTMLElement>('[data-event-card]'),
+        ).some((card) => !card.hidden);
+      }
+
+      if (emptyState) emptyState.hidden = visibleEvents > 0;
+    };
+
+    const readPillarFromUrl = () =>
+      new URL(window.location.href).searchParams.get('pillar')?.trim() ?? '';
+
+    applyFilter(readPillarFromUrl());
+
+    for (const link of filterLinks) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.history.pushState({}, '', link.href);
+        applyFilter(readPillarFromUrl());
+      });
+    }
+
+    window.addEventListener('popstate', () => applyFilter(readPillarFromUrl()));
+  }
+</script>
+
 <style>
+  .events-hero {
+    padding-bottom: 58px;
+  }
+
+  .filter-shell {
+    position: sticky;
+    z-index: 4;
+    top: 70px;
+    border-block: 1px solid var(--ink-800);
+    background: rgba(7, 17, 31, 0.94);
+    backdrop-filter: blur(18px);
+  }
+
+  .pillar-filters {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-block: 14px;
+    scrollbar-width: thin;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    min-height: 40px;
+    flex: 0 0 auto;
+    align-items: center;
+    border: 1px solid var(--ink-700);
+    border-radius: 999px;
+    padding: 8px 14px;
+    color: #d5e0ed;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .filter-chip[aria-current='page'] {
+    border-color: var(--rose-300);
+    background: var(--rose-500);
+    color: #19050d;
+  }
+
   .toned {
     background: var(--ink-900);
     border-block: 1px solid var(--ink-800);
   }
+
   h2 {
-    font-size: 2rem;
     margin: 0 0 22px;
+    font-size: 2rem;
   }
+
   .empty-state {
     max-width: 760px;
+  }
+
+  .filter-empty {
+    margin-block: 66px;
+    border: 1px dashed var(--ink-700);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+
+  .filter-empty h2 {
+    margin-bottom: 8px;
+  }
+
+  .filter-empty p:last-child {
+    margin-bottom: 0;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    .filter-chip:hover {
+      border-color: var(--rose-300);
+    }
   }
 </style>

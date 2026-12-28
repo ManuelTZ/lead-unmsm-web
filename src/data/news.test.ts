@@ -50,4 +50,13 @@ describe('parseNews', () => {
       },
     ]);
   });
+
+  it('muestra primero la publicación más reciente', () => {
+    const older = { ...validArticle, slug: 'antigua', publishedAt: '2026-01-01' };
+
+    expect(parseNews([older, validArticle]).map(({ slug }) => slug)).toEqual([
+      'primera-noticia',
+      'antigua',
+    ]);
+  });
 });

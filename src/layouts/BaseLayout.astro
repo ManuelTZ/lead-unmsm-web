@@ -12,6 +12,8 @@ interface Props {
   description?: string;
   showContact?: boolean;
   noIndex?: boolean;
+  type?: 'website' | 'article';
+  image?: { imageSrc?: string; imageAlt?: string };
 }
 
 const {
@@ -19,14 +21,18 @@ const {
   description = siteConfig.description,
   showContact = false,
   noIndex = false,
+  type = 'website',
+  image,
 } = Astro.props;
+const ownImage = image?.imageSrc && image.imageAlt ? image : undefined;
+const socialImageAlt = ownImage?.imageAlt ?? siteConfig.socialImage.alt;
 const metadata = buildPageMetadata({
   siteName: siteConfig.name,
   pageTitle: title,
   description,
   siteUrl: siteConfig.siteUrl,
   pathname: Astro.url.pathname,
-  socialImagePath: siteConfig.socialImage.path,
+  socialImagePath: ownImage?.imageSrc ?? siteConfig.socialImage.path,
 });
 const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && !noIndex;
 ---
@@ -39,7 +45,7 @@ const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && 
     <link rel="icon" type="image/png" sizes="96x96" href="/brand/favicon.png" />
     <meta name="description" content={metadata.description} />
     <meta name="theme-color" content="#07111F" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:title" content={metadata.title} />
@@ -54,12 +60,16 @@ const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && 
       metadata.socialImageUrl && (
         <>
           <meta property="og:image" content={metadata.socialImageUrl} />
-          <meta property="og:image:type" content="image/png" />
-          <meta property="og:image:width" content={String(siteConfig.socialImage.width)} />
-          <meta property="og:image:height" content={String(siteConfig.socialImage.height)} />
-          <meta property="og:image:alt" content={siteConfig.socialImage.alt} />
+          {!ownImage && (
+            <>
+              <meta property="og:image:type" content="image/png" />
+              <meta property="og:image:width" content={String(siteConfig.socialImage.width)} />
+              <meta property="og:image:height" content={String(siteConfig.socialImage.height)} />
+            </>
+          )}
+          <meta property="og:image:alt" content={socialImageAlt} />
           <meta name="twitter:image" content={metadata.socialImageUrl} />
-          <meta name="twitter:image:alt" content={siteConfig.socialImage.alt} />
+          <meta name="twitter:image:alt" content={socialImageAlt} />
         </>
       )
     }
@@ -73,7 +83,7 @@ const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && 
     {
       siteConfig.prototype && (
         <div class="demo-note" role="note">
-          Prototipo LEAD UNMSM · eventos y cifras todavía contienen datos de demostración.
+          Sitio en preparación: algunos contenidos todavía no son definitivos.
         </div>
       )
     }

@@ -1,0 +1,9 @@
+{
+  "title": "Evento vencido",
+  "date": "2020-03-01",
+  "mode": "Virtual",
+  "location": "Zoom",
+  "excerpt": "Actividad de ejemplo para pruebas.",
+  "status": "upcoming",
+  "registrationUrl": "https://forms.gle/evento-vencido"
+}

@@ -45,4 +45,40 @@ describe('parseEvents', () => {
       },
     ]);
   });
+
+  it('conserva relaciones únicas con pilares', () => {
+    const eventWithPillars = {
+      ...validEvent,
+      pillarSlugs: ['lead-academia', 'marketing'],
+    };
+
+    expect(parseEvents([eventWithPillars])).toEqual([eventWithPillars]);
+  });
+
+  it('ignora eventos con relaciones vacías o duplicadas', () => {
+    expect(
+      parseEvents([
+        { ...validEvent, pillarSlugs: ['lead-academia', ''] },
+        { ...validEvent, pillarSlugs: ['marketing', 'marketing'] },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('conserva el evento cuando se vacían sus campos opcionales', () => {
+    const { imageSrc: _src, imageAlt: _alt, registrationUrl: _url, ...minimal } = validEvent;
+
+    expect(parseEvents([{ ...minimal, imageSrc: '', imageAlt: '', registrationUrl: '' }])).toEqual([
+      minimal,
+    ]);
+  });
+
+  it('conserva un horario válido y retira solo el que es imposible', () => {
+    const timed = { ...validEvent, startTime: '18:00', endTime: '20:00' };
+
+    expect(parseEvents([timed])).toEqual([timed]);
+    expect(parseEvents([{ ...validEvent, startTime: '25:90' }])).toEqual([validEvent]);
+    expect(parseEvents([{ ...timed, endTime: '17:00' }])).toEqual([
+      { ...validEvent, startTime: '18:00' },
+    ]);
+  });
 });

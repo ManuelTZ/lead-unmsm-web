@@ -6,9 +6,9 @@ Base de proyecto creada para desarrollar la web de LEAD UNMSM con una metodolog�
 
 - Astro + TypeScript, salida estática.
 - Diseño inicial sobrio negro/rosa, deliberadamente distinto del referente LEAD UNI.
-- Páginas: Inicio, Eventos, Noticias, Nosotros, Alianzas y Test de perfil.
+- Páginas: Inicio, Eventos, Noticias, Nosotros, pilares y Alianzas.
 - Contenido JSON tipado, desacoplado de la UI y administrable desde Decap CMS.
-- Countdown y test de perfil como funciones testeables.
+- Countdown como función testeable.
 - Vitest para pruebas unitarias.
 - Playwright para pruebas end-to-end desktop y móvil.
 - CI de GitHub Actions.
@@ -18,7 +18,7 @@ Base de proyecto creada para desarrollar la web de LEAD UNMSM con una metodolog�
 
 ## 1. Requisitos
 
-- Node.js 20 o superior.
+- Node.js 22 (ver `.nvmrc`).
 - Git.
 - Una cuenta de GitHub.
 - Codex CLI, app o Codex conectado al repositorio de GitHub.

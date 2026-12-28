@@ -1,26 +1,25 @@
 ---
 import EventCard from '@/components/EventCard.astro';
 import NewsCard from '@/components/NewsCard.astro';
+import PillarCard from '@/components/PillarCard.astro';
+import FollowLinks from '@/components/FollowLinks.astro';
+import { selectUpcomingEvents } from '@/data/eventAgenda';
 import type { HomeSection } from '@/data/home';
-import type { LeadEvent, Member, NewsArticle } from '@/models/content';
+import { getEventPillars } from '@/data/organization';
+import type { LeadEvent, NewsArticle, Pillar } from '@/models/content';
 
 interface Props {
   sections: HomeSection[];
   events: LeadEvent[];
   news: NewsArticle[];
-  members: Member[];
+  pillars: Pillar[];
 }
 
-const { sections, events, news, members } = Astro.props;
+const { sections, events, news, pillars } = Astro.props;
 const visibleSections = sections.filter((section) => section.enabled);
-const upcomingEvents = events
-  .filter((event) => event.status === 'upcoming')
-  .sort((left, right) => left.date.localeCompare(right.date))
-  .slice(0, 3);
-const latestNews = [...news]
-  .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt))
-  .slice(0, 3);
-const featuredMembers = members.slice(0, 3);
+const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.order - b.order);
+const upcomingEvents = selectUpcomingEvents(events).slice(0, 3);
+const latestNews = news.slice(0, 3);
 ---
 
 {
@@ -51,18 +50,22 @@ const featuredMembers = members.slice(0, 3);
           )}
           {section.sectionType === 'team' && (
             <a class="button button-secondary" href="/nosotros">
-              Conocer al equipo
+              Conocer la estructura
             </a>
           )}
         </div>
 
         {section.sectionType === 'events' && (
-          <div class="grid grid-3 content-grid">
-            {upcomingEvents.length > 0 ? (
-              upcomingEvents.map((event) => <EventCard event={event} />)
-            ) : (
-              <p class="card muted empty-card">Actualmente no hay eventos próximos publicados.</p>
-            )}
+          <div class="grid grid-3 content-grid" data-upcoming-events>
+            {upcomingEvents.map((event) => (
+              <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
+            ))}
+            <div class="card empty-card" data-upcoming-empty hidden={upcomingEvents.length > 0}>
+              <p class="muted">
+                No hay eventos próximos por ahora. Síguenos para enterarte del siguiente.
+              </p>
+              <FollowLinks />
+            </div>
           </div>
         )}
 
@@ -77,32 +80,10 @@ const featuredMembers = members.slice(0, 3);
         )}
 
         {section.sectionType === 'team' && (
-          <div class="grid grid-3 content-grid">
-            {featuredMembers.length > 0 ? (
-              featuredMembers.map((member) => (
-                <article class="card member-card">
-                  {member.imageSrc && (
-                    <img
-                      src={member.imageSrc}
-                      alt={`Fotografía de ${member.name}`}
-                      width="600"
-                      height="600"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <div class="member-copy">
-                    {member.area && <span class="tag">{member.area}</span>}
-                    <h3>{member.name}</h3>
-                    <p>{member.role}</p>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p class="card muted empty-card">
-                El equipo se publicará cuando existan datos oficiales.
-              </p>
-            )}
+          <div class="pillar-grid content-grid">
+            {activePillars.map((pillar) => (
+              <PillarCard pillar={pillar} variant="compact" />
+            ))}
           </div>
         )}
 
@@ -116,6 +97,12 @@ const featuredMembers = members.slice(0, 3);
     </section>
   ))
 }
+
+<script>
+  import { archiveFinishedEvents } from '@/lib/eventFreshness';
+
+  archiveFinishedEvents();
+</script>
 
 <style>
   .home-section {
@@ -146,32 +133,14 @@ const featuredMembers = members.slice(0, 3);
     margin: 0;
   }
 
-  .member-card {
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .member-card img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    background: var(--ink-800);
-  }
-
-  .member-copy {
-    padding: 22px;
-  }
-
-  .member-copy h3 {
-    margin: 14px 0 2px;
-    font-size: 1.4rem;
-  }
-
-  .member-copy p {
+  .empty-card > p {
     margin: 0;
-    color: var(--rose-300);
-    font-weight: 800;
+  }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
   }
 
   .feature-link {
@@ -200,6 +169,10 @@ const featuredMembers = members.slice(0, 3);
 
     .section-heading .button {
       align-self: flex-start;
+    }
+
+    .pillar-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

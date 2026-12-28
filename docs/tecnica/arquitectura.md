@@ -1,4 +1,4 @@
-# 02 — Arquitectura
+# Arquitectura
 
 ## Decisión base
 
@@ -25,7 +25,7 @@ Los componentes no deberían saber si el contenido viene de archivos locales, Sa
 
 - `src/pages`: rutas.
 - `src/components`: UI reutilizable.
-- `content` y `src/content`: contenido editable en JSON.
+- `content`: contenido editable en JSON. Eventos, noticias, equipo y pilares tienen un archivo por entrada; `content/general` reúne portada, contacto, aliados, avisos y datos del sitio.
 - `src/data`: lectura, validación y orden del contenido.
 - `src/models`: tipos de dominio.
 - `src/services/content`: acceso a contenido.
@@ -35,7 +35,7 @@ Los componentes no deberían saber si el contenido viene de archivos locales, Sa
 
 ## Backend
 
-No hay backend en MVP. Si aparece una función que realmente necesita persistencia/autenticación, crear un ADR en `docs/DECISIONS.md` antes de introducirla.
+No hay backend en MVP. Si aparece una función que realmente necesita persistencia/autenticación, crear un ADR en `docs/tecnica/decisiones.md` antes de introducirla.
 
 ## CMS
 

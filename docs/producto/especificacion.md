@@ -1,4 +1,4 @@
-# 00 — Product spec
+# Especificación del producto
 
 ## Problema
 

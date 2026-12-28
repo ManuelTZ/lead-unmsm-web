@@ -1,4 +1,4 @@
-import content from '@/content/contact.json';
+import content from '@content/general/contact.json';
 
 const defaultSubjects = ['Alianzas y patrocinio', 'Eventos y actividades', 'Otro'];
 const isNonEmptyString = (value: unknown): value is string =>

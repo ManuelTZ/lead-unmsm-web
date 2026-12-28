@@ -3,12 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const configuredHomeSections = (
-  JSON.parse(readFileSync('src/content/home.json', 'utf8')) as {
+  JSON.parse(readFileSync('content/general/home.json', 'utf8')) as {
     sections: Array<{ sectionType: string; enabled: boolean }>;
   }
 ).sections.filter((section) => section.enabled);
 const applicationOpen = (
-  JSON.parse(readFileSync('src/content/site.json', 'utf8')) as {
+  JSON.parse(readFileSync('content/general/site.json', 'utf8')) as {
     application: { open: boolean };
   }
 ).application.open;

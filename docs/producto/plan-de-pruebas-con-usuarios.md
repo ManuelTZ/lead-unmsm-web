@@ -1,4 +1,4 @@
-# 09 — Plan de UX/UI (Fase 7)
+# Plan de UX/UI (Fase 7)
 
 ## Objetivo
 

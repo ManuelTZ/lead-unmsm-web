@@ -1,4 +1,6 @@
-# 10 — Auditoría de diciembre de 2026
+# Auditoría de diciembre de 2026
+
+> Documento histórico. Explica cómo se llegó hasta aquí y puede no coincidir con el estado actual.
 
 Alcance: repositorio completo, incluidos los cambios sin commit de pilares y equipo. Se usaron las listas de revisión de audit-suite, OWASP Security Audit y Design, adaptadas a un sitio Astro estático sin backend propio.
 

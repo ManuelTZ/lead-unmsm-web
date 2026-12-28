@@ -1,5 +1,5 @@
 import { normalizeGoogleFormsUrl, normalizePublicUrl } from '@/lib/publicUrl';
-import siteContent from '@/content/site.json';
+import siteContent from '@content/general/site.json';
 
 /** El panel elimina del archivo los campos opcionales que se dejan vacíos. */
 interface SiteContent {

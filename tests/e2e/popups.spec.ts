@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const { items } = JSON.parse(readFileSync('src/content/popups.json', 'utf8')) as {
+const { items } = JSON.parse(readFileSync('content/general/popups.json', 'utf8')) as {
   items: Array<{ enabled: boolean; message: string }>;
 };
 

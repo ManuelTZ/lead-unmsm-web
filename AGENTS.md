@@ -10,13 +10,13 @@ Trabajar **función por función**. No mezclar varias funcionalidades grandes en
 
 ## Orden obligatorio
 
-1. Leer `docs/01-roadmap.md` y localizar la fase activa.
+1. Leer `docs/producto/roadmap.md` y localizar la fase activa.
 2. Escribir o actualizar la prueba que demuestra el comportamiento esperado.
 3. Implementar la mínima funcionalidad que hace pasar la prueba.
 4. Ejecutar `npm run verify`.
 5. Si la fase incluye interacción, ejecutar también `npm run test:e2e`.
 6. Solo después hacer refactor o pulido visual.
-7. Registrar decisiones importantes en `docs/DECISIONS.md`.
+7. Registrar decisiones importantes en `docs/tecnica/decisiones.md`.
 
 ## Restricciones de producto
 

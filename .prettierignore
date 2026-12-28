@@ -7,4 +7,3 @@ test-results
 
 # El panel serializa estos JSON; el build valida su sintaxis y contenido.
 content/**/*.json
-src/content/*.json

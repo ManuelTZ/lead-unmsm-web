@@ -1,4 +1,6 @@
-# 03 — Auditoría del referente LEAD UNI suministrado
+# Auditoría del referente LEAD UNI suministrado
+
+> Documento histórico. Explica cómo se llegó hasta aquí y puede no coincidir con el estado actual.
 
 El ZIP recibido se usó como **referencia funcional**, no como base para copiar.
 

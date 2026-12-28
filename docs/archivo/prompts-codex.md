@@ -1,4 +1,6 @@
-# 06 — Prompts recomendados para Codex
+# Prompts recomendados para Codex
+
+> Documento histórico. Explica cómo se llegó hasta aquí y puede no coincidir con el estado actual.
 
 Usar **un prompt por branch/PR**. No pedir “haz toda la web” en una sola tarea.
 

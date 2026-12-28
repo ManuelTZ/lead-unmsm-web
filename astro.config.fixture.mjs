@@ -10,11 +10,12 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: [
-        { find: '@content', replacement: path('./tests/fixtures/content') },
+        // Estos archivos usan el contenido real; lo demás, los ejemplos.
         {
-          find: /^@\/content\/(partners|popups|site)\.json$/,
-          replacement: `${path('./tests/fixtures/site')}/$1.json`,
+          find: /^@content\/general\/(contact|home|metrics|press)\.json$/,
+          replacement: `${path('./content/general')}/$1.json`,
         },
+        { find: '@content', replacement: path('./tests/fixtures/content') },
       ],
     },
   },

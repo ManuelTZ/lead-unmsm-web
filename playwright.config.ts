@@ -29,8 +29,12 @@ export default defineConfig({
     { ...fixture, name: 'fixture-desktop', use: { ...desktop, baseURL: fixtureURL } },
     { ...fixture, name: 'fixture-mobile', use: { ...mobile, baseURL: fixtureURL } },
   ],
+  // Astro admite un solo servidor por proyecto salvo con --ignore-lock.
   webServer: [
-    server('npm run preview -- --host 127.0.0.1 --port 4321', 'http://127.0.0.1:4321'),
-    server('npm run preview:fixture -- --host 127.0.0.1 --port 4322', fixtureURL),
+    server(
+      'npm run preview -- --host 127.0.0.1 --port 4321 --ignore-lock',
+      'http://127.0.0.1:4321',
+    ),
+    server('npm run preview:fixture -- --host 127.0.0.1 --port 4322 --ignore-lock', fixtureURL),
   ],
 });

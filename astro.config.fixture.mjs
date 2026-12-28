@@ -6,6 +6,8 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 // Compila el sitio con contenido de ejemplo para probar estados que el contenido real aún no tiene.
 export default defineConfig({
   output: 'static',
+  // El valor nuevo de Astro 7 une palabras separadas por un salto de línea.
+  compressHTML: true,
   outDir: './dist-fixture',
   vite: {
     resolve: {

@@ -80,17 +80,6 @@ const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.or
 </BaseLayout>
 
 <script is:inline>
-  const identityToken = /^#(?:invite_token|confirmation_token|recovery_token|email_change_token)=/;
-
-  if (identityToken.test(window.location.hash)) {
-    const identityScript = document.createElement('script');
-    identityScript.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
-    identityScript.addEventListener('load', () => {
-      window.netlifyIdentity?.on('login', () => window.location.assign('/admin/'));
-    });
-    document.head.append(identityScript);
-  }
-
   const heroVideo = document.querySelector('[data-hero-video]');
   if (
     heroVideo instanceof HTMLVideoElement &&

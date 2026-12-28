@@ -1,6 +1,6 @@
 # Netlify + Decap CMS
 
-La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con Decap CMS. El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código ni tener acceso directo al repositorio.
+La web está preparada para publicarse como sitio estático en Netlify y administrarse desde `/admin/` con Decap CMS. El contenido queda versionado en GitHub, pero los editores usan formularios y no necesitan tocar código. Entran con su cuenta de GitHub, que debe ser colaboradora del repositorio.
 
 ## Qué pueden administrar
 
@@ -22,9 +22,40 @@ Esta parte la realiza una sola vez la persona propietaria de las cuentas:
 3. Conectar el repositorio. Netlify leerá `netlify.toml`, ejecutará `npm run verify` y publicará `dist`.
 4. El proyecto usa la dirección confirmada `https://lead-unmsm.netlify.app` mediante `PUBLIC_SITE_URL`.
 5. Mantener `PUBLIC_PROTOTYPE=true` hasta aprobar los textos y la revisión final. Lanzar un nuevo deploy después de cualquier cambio de entorno.
-6. En **Integrations → Identity**, activar Netlify Identity y seleccionar registro **Invite only**.
-7. En la configuración de Identity, activar **Git Gateway**.
-8. Invitar a cada editor desde Identity. La invitación permite crear su contraseña y entrar luego en `https://NOMBRE.netlify.app/admin/`.
+6. Configurar el acceso con GitHub, como se explica a continuación.
+
+## Acceso de editores con GitHub
+
+### Configuración, una sola vez
+
+La hace la persona dueña del repositorio y del proyecto de Netlify:
+
+1. En GitHub, abrir **Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Completar el nombre (`Panel LEAD UNMSM`), la página principal (`https://lead-unmsm.netlify.app`) y el **Authorization callback URL**: `https://api.netlify.com/auth/done`.
+3. Registrar la aplicación, copiar el **Client ID** y generar un **Client secret**.
+4. En Netlify, abrir **Project configuration → Security → OAuth → Install provider**, elegir GitHub, pegar ambos valores y guardar.
+
+El secreto se pega solo en Netlify. No va en el repositorio, en un chat ni en un correo.
+
+### Dar acceso a un editor
+
+1. La persona crea una cuenta personal de GitHub con verificación en dos pasos. Conviene que active **Keep my email addresses private** en la configuración de correo.
+2. En el repositorio, abrir **Settings → Collaborators → Add people** e invitarla.
+3. Acepta la invitación, entra en `/admin/` y pulsa el botón de GitHub.
+
+Cada persona usa su propia cuenta. Un colaborador puede escribir en todo el repositorio, no solo en el contenido. Al dejar el equipo se le retira de **Collaborators**; sus publicaciones se conservan.
+
+El repositorio es público: los borradores también se pueden ver en GitHub.
+
+### Cambio desde el acceso anterior
+
+1. Publicar o descartar los borradores pendientes del panel.
+2. Completar la configuración de arriba **antes** de fusionar este cambio en `main`.
+3. Abrir `/admin/` en la vista previa del pull request, entrar con GitHub y guardar un borrador de prueba. La vista previa escribe en el repositorio real: hay que eliminar el borrador sin publicarlo.
+4. Fusionar, volver a probar en la dirección publicada e invitar a los editores.
+5. Desactivar Git Gateway e Identity solo cuando todos hayan entrado con GitHub.
+
+Si algo falla antes del paso 5, revertir el pull request devuelve el acceso anterior.
 
 No guardar contraseñas, tokens de Netlify ni accesos de GitHub dentro del repositorio.
 
@@ -72,7 +103,7 @@ La propiedad debe quedar en cuentas institucionales o transferibles. Registrar f
 
 - propietario de la organización o repositorio de GitHub;
 - propietario del equipo y proyecto de Netlify;
-- administradores invitados a Identity;
+- editores agregados como colaboradores en GitHub;
 - correo de recuperación y proceso de relevo anual.
 
-Referencias oficiales: [subdominio de Netlify](https://docs.netlify.com/manage/domains/domains-fundamentals/understand-domains/), [Identity](https://docs.netlify.com/manage/security/secure-access-to-sites/identity/usage-and-billing/) y [Git Gateway de Decap](https://decapcms.org/docs/git-gateway-backend/).
+Referencias oficiales: [subdominio de Netlify](https://docs.netlify.com/manage/domains/domains-fundamentals/understand-domains/), [proveedores OAuth](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/) y [acceso con GitHub en Decap](https://decapcms.org/docs/github-backend/).

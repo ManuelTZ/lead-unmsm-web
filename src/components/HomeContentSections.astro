@@ -23,16 +23,20 @@ const latestNews = news.slice(0, 3);
 ---
 
 {
-  visibleSections.map((section, index) => (
+  visibleSections.map((section) => (
     <section
-      class:list={['home-section', 'section', { toned: index % 2 === 0 }]}
+      class="section home-section"
       data-home-section={section.sectionType}
       aria-labelledby={`home-${section.sectionType}-title`}
     >
-      <div class="container">
+      <div
+        class:list={[
+          'container',
+          ['news', 'alliances'].includes(section.sectionType) ? 'stacked' : 'split',
+        ]}
+      >
         <div class="section-heading">
           <div>
-            <p class="eyebrow">{section.eyebrow}</p>
             <h2 class="section-title" id={`home-${section.sectionType}-title`}>
               {section.title}
             </h2>
@@ -48,6 +52,11 @@ const latestNews = news.slice(0, 3);
               Ver todas las noticias
             </a>
           )}
+          {section.sectionType === 'alliances' && (
+            <a class="button button-primary" href="/alianzas">
+              Explorar alianzas
+            </a>
+          )}
           {section.sectionType === 'team' && (
             <a class="button button-secondary" href="/nosotros">
               Conocer la estructura
@@ -56,42 +65,33 @@ const latestNews = news.slice(0, 3);
         </div>
 
         {section.sectionType === 'events' && (
-          <div class="grid grid-3 content-grid" data-upcoming-events>
+          <div data-upcoming-events>
             {upcomingEvents.map((event) => (
               <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
             ))}
-            <div class="card empty-card" data-upcoming-empty hidden={upcomingEvents.length > 0}>
-              <p class="muted">
-                No hay eventos próximos por ahora. Síguenos para enterarte del siguiente.
-              </p>
+            <div class="empty" data-upcoming-empty hidden={upcomingEvents.length > 0}>
+              <p>No hay eventos próximos por ahora. Síguenos para enterarte del siguiente.</p>
               <FollowLinks />
             </div>
           </div>
         )}
 
         {section.sectionType === 'news' && (
-          <div class="grid grid-3 content-grid">
+          <div class:list={{ 'news-grid': latestNews.length > 0 }}>
             {latestNews.length > 0 ? (
               latestNews.map((article) => <NewsCard article={article} />)
             ) : (
-              <p class="card muted empty-card">Todavía no hay noticias publicadas.</p>
+              <p class="empty">Todavía no hay noticias publicadas.</p>
             )}
           </div>
         )}
 
         {section.sectionType === 'team' && (
-          <div class="pillar-grid content-grid">
+          <div class="pillar-list">
             {activePillars.map((pillar) => (
               <PillarCard pillar={pillar} variant="compact" />
             ))}
           </div>
-        )}
-
-        {section.sectionType === 'alliances' && (
-          <a class="feature-link card" href="/alianzas">
-            <span>Explorar alianzas</span>
-            <span aria-hidden="true">→</span>
-          </a>
         )}
       </div>
     </section>
@@ -105,74 +105,29 @@ const latestNews = news.slice(0, 3);
 </script>
 
 <style>
-  .home-section {
-    border-top: 1px solid var(--ink-800);
+  .home-section + .home-section {
+    padding-top: 0;
   }
-
-  .toned {
-    background: var(--ink-900);
+  .section-heading .button {
+    margin-top: 28px;
   }
-
-  .section-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 28px;
-  }
-
-  .section-heading > div {
-    max-width: 760px;
-  }
-
-  .content-grid {
-    margin-top: 32px;
-  }
-
-  .empty-card {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  .empty-card > p {
-    margin: 0;
-  }
-
-  .pillar-grid {
+  .stacked {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 44px;
   }
-
-  .feature-link {
-    display: flex;
-    min-height: 132px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin-top: 32px;
-    color: var(--white);
-    text-decoration: none;
-    font-size: clamp(1.2rem, 3vw, 1.8rem);
-    font-weight: 850;
+  .empty {
+    margin: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   }
-
-  .feature-link:hover {
-    border-color: var(--rose-500);
-    color: var(--rose-200);
+  .empty > p {
+    max-width: 34ch;
+    margin: 0;
   }
-
-  @media (max-width: 760px) {
-    .section-heading {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .section-heading .button {
-      align-self: flex-start;
-    }
-
-    .pillar-grid {
-      grid-template-columns: 1fr;
-    }
+  .news-grid {
+    display: grid;
+    gap: 48px clamp(24px, 3vw, 40px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   }
 </style>

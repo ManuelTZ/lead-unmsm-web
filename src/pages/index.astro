@@ -2,8 +2,7 @@
 import ApplicationCTA from '@/components/ApplicationCTA.astro';
 import Countdown from '@/components/Countdown.astro';
 import HomeContentSections from '@/components/HomeContentSections.astro';
-import LeadHeroAnimation from '@/components/LeadHeroAnimation.astro';
-import LeadStarfield from '@/components/LeadStarfield.astro';
+import StrandHero from '@/components/StrandHero.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { homeContent } from '@/data/home';
 import { siteConfig } from '@/config/site';
@@ -20,6 +19,7 @@ const [events, news, pillars] = await Promise.all([
   contentRepository.listNews(),
   contentRepository.listPillars(),
 ]);
+const activePillars = pillars.filter(({ active }) => active).sort((a, b) => a.order - b.order);
 ---
 
 <BaseLayout title="Inicio" description={siteConfig.description} showContact>
@@ -45,35 +45,35 @@ const [events, news, pillars] = await Promise.all([
         </div>
       )
     }
-    <LeadStarfield />
-    {heroAppearance.animationEnabled && <LeadHeroAnimation />}
-    <div class="container hero-content">
-      <p class="eyebrow">{homeContent.eyebrow}</p>
-      <h1>{homeContent.title}</h1>
-      <p class="hero-copy">{homeContent.introduction}</p>
-      <div class="hero-actions">
-        <a
-          class:list={['button', acceptsApplications ? 'button-secondary' : 'button-primary']}
-          href={homeContent.primaryAction.href}
-        >
-          {homeContent.primaryAction.label}
-        </a>
-        <a class="button button-secondary" href={homeContent.secondaryAction.href}>
-          {homeContent.secondaryAction.label}
-        </a>
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <h1>{homeContent.title}</h1>
+        <p class="hero-copy">{homeContent.introduction}</p>
+        <div class="actions">
+          <a
+            class:list={['button', acceptsApplications ? 'button-secondary' : 'button-primary']}
+            href={homeContent.primaryAction.href}
+          >
+            {homeContent.primaryAction.label}
+          </a>
+          <a class="button button-secondary" href={homeContent.secondaryAction.href}>
+            {homeContent.secondaryAction.label}
+          </a>
+        </div>
+        {
+          acceptsApplications &&
+            (deadlineState.isValid ? (
+              <Countdown deadline={siteConfig.applicationDeadline}>
+                <ApplicationCTA />
+              </Countdown>
+            ) : (
+              <div class="application-action">
+                <ApplicationCTA />
+              </div>
+            ))
+        }
       </div>
-      {
-        acceptsApplications &&
-          (deadlineState.isValid ? (
-            <Countdown deadline={siteConfig.applicationDeadline}>
-              <ApplicationCTA />
-            </Countdown>
-          ) : (
-            <div class="application-action">
-              <ApplicationCTA />
-            </div>
-          ))
-      }
+      <StrandHero pillars={activePillars} animated={heroAppearance.animationEnabled} />
     </div>
   </section>
   <HomeContentSections sections={homeContent.sections} {events} {news} {pillars} />
@@ -103,89 +103,59 @@ const [events, news, pillars] = await Promise.all([
 <style>
   .hero {
     position: relative;
-    display: grid;
-    min-height: min(680px, calc(100svh - 150px));
-    align-items: center;
     isolation: isolate;
     overflow: hidden;
-    padding: 80px 0;
   }
-
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    max-width: 900px;
+  .hero-background {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
   }
-
-  .hero-background,
-  .hero-background img,
-  .hero-background video,
-  .hero-overlay {
+  .hero-background > * {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  .hero-background {
-    z-index: 0;
-  }
-
-  .hero-background img,
-  .hero-background video {
     object-fit: cover;
   }
-
   .hero-overlay {
-    background:
-      linear-gradient(
-        90deg,
-        rgba(7, 17, 31, 0.96) 0%,
-        rgba(7, 17, 31, 0.78) 58%,
-        rgba(7, 17, 31, 0.58) 100%
-      ),
-      linear-gradient(0deg, rgba(7, 17, 31, 0.65), transparent 45%);
+    background: rgb(27 25 28 / 0.82);
   }
-
+  .hero-inner {
+    position: relative;
+    padding-block: 48px 56px;
+  }
   h1 {
-    max-width: 820px;
-    margin: 0;
-    font-size: clamp(2.7rem, 8vw, 6.6rem);
-    line-height: 0.95;
-    letter-spacing: -0.06em;
+    font-size: clamp(2.5rem, 11.4vw, 4.4rem);
+    font-weight: 740;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
   }
-
   .hero-copy {
-    max-width: 660px;
-    margin: 28px 0 0;
-    color: var(--muted);
-    font-size: clamp(1rem, 2vw, 1.25rem);
+    max-width: 42ch;
+    margin: 26px 0 0;
+    color: var(--mist);
+    font-size: 1.15rem;
   }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-
   .application-action {
     margin-top: 28px;
   }
 
-  @media (max-width: 640px) {
-    .hero {
-      min-height: auto;
-      padding: 64px 0 72px;
+  @media (min-width: 900px) {
+    .hero-inner {
+      min-height: min(680px, calc(100svh - 108px));
+      padding-block: clamp(48px, 7vw, 88px) 148px;
     }
-
-    .hero-actions {
-      align-items: stretch;
-      flex-direction: column;
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 54%;
     }
-
-    .hero-overlay {
-      background: rgba(7, 17, 31, 0.78);
+    h1 {
+      font-size: clamp(3.2rem, 5.7vw, 4.7rem);
+    }
+    .hero-copy {
+      max-width: 38ch;
     }
   }
 </style>

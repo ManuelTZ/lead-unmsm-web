@@ -105,10 +105,10 @@ describe('configuración del CMS', () => {
     expect(config).toContain('Imagen principal de la noticia');
   });
 
-  it('permite administrar el enlace institucional de LEAD Perú', () => {
+  it('permite administrar el enlace institucional de LEAD Americas', () => {
     const config = read('public/admin/config.yml');
 
-    expect(config).toContain('label: Enlace de LEAD Perú');
+    expect(config).toContain('label: Enlace de LEAD Americas');
     expect(config).toContain('name: leadPeruUrl');
   });
 

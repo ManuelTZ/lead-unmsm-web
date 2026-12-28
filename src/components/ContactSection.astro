@@ -2,16 +2,15 @@
 import { contactContent } from '@/data/contact';
 ---
 
-<section class="contact-section section" id="contacto" aria-labelledby="contact-title">
-  <div class="container contact-grid">
+<section class="section petal" id="contacto" aria-labelledby="contact-title">
+  <div class="container split">
     <div class="contact-copy">
-      <p class="eyebrow">Conversemos</p>
       <h2 class="section-title" id="contact-title">{contactContent.title}</h2>
-      <p>{contactContent.introduction}</p>
+      <p class="section-copy">{contactContent.introduction}</p>
     </div>
 
     <form
-      class="contact-form card"
+      class="contact-form"
       name="contacto-lead-unmsm"
       method="POST"
       action="/gracias"
@@ -71,84 +70,45 @@ import { contactContent } from '@/data/contact';
 </section>
 
 <style>
-  .contact-section {
-    border-top: 1px solid var(--ink-800);
-    background:
-      radial-gradient(circle at 15% 30%, rgba(232, 62, 120, 0.1), transparent 34%), var(--ink-900);
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(36px, 7vw, 88px);
-    align-items: start;
-  }
-
-  .contact-copy {
-    position: sticky;
-    top: 112px;
-  }
-
-  .contact-copy p:not(.eyebrow) {
-    max-width: 520px;
-    margin: 24px 0 18px;
-    color: #d0d0d6;
-    font-size: 1.08rem;
-  }
-
   .contact-form {
     display: grid;
-    gap: 20px;
-    padding: clamp(22px, 4vw, 36px);
+    gap: 24px;
   }
-
   .field {
     display: grid;
     gap: 8px;
   }
-
   .field label {
-    color: var(--white);
-    font-size: 0.9rem;
-    font-weight: 800;
+    font-weight: 650;
   }
-
   .field input,
   .field select,
   .field textarea {
     width: 100%;
-    border: 1px solid var(--ink-700);
-    border-radius: 10px;
+    min-height: 52px;
+    border: 2px solid #8d6573;
+    border-radius: 0;
     padding: 12px 14px;
-    background: var(--ink-950);
-    color: var(--white);
-    font: inherit;
+    background: var(--white);
+    color: var(--ink);
   }
-
   .field textarea {
     min-height: 150px;
     resize: vertical;
   }
-
-  .field input::placeholder,
-  .field textarea::placeholder {
-    color: #777782;
+  .field :is(input, select, textarea):focus-visible {
+    border-color: var(--ink);
+    outline: 3px solid var(--ink);
+    outline-offset: 0;
   }
-
+  .field ::placeholder {
+    color: #705c65;
+    opacity: 1;
+  }
   .contact-form .button {
     justify-self: start;
-    min-width: 180px;
   }
-
-  @media (max-width: 780px) {
-    .contact-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .contact-copy {
-      position: static;
-    }
-
+  @media (max-width: 560px) {
     .contact-form .button {
       width: 100%;
     }

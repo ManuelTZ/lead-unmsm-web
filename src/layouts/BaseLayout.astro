@@ -5,6 +5,8 @@ import ContactSection from '@/components/ContactSection.astro';
 import PopupNotice from '@/components/PopupNotice.astro';
 import { siteConfig } from '@/config/site';
 import { buildPageMetadata } from '@/lib/pageMetadata';
+import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '@fontsource-variable/archivo/wdth.css';
 import '@/styles/global.css';
 
 interface Props {
@@ -42,9 +44,10 @@ const indexingEnabled = Boolean(siteConfig.siteUrl) && !siteConfig.prototype && 
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="96x96" href="/brand/favicon.png" />
     <meta name="description" content={metadata.description} />
-    <meta name="theme-color" content="#07111F" />
+    <meta name="theme-color" content="#1B191C" />
     <meta property="og:type" content={type} />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content={siteConfig.name} />

@@ -4,6 +4,7 @@ import EventActions from '@/components/EventActions.astro';
 import PillarIcon from '@/components/PillarIcon.astro';
 import { getEventPillars } from '@/data/organization';
 import { formatDate } from '@/lib/date';
+import { getStrandColor } from '@/lib/strands';
 import { contentRepository } from '@/services/content/repository';
 
 export async function getStaticPaths() {
@@ -18,33 +19,46 @@ const eventPillars = getEventPillars(event, pillars);
 ---
 
 <BaseLayout title={event.title} description={event.excerpt} image={event}>
-  <article class="section" data-event-detail data-event-date={event.date}>
-    <div class="container detail">
-      <a class="back" href="/eventos">← Todos los eventos</a>
-      <p class="eyebrow">{event.mode} · {formatDate(event.date)}</p>
-      <h1 class="section-title">{event.title}</h1>
-      <p class="lead">{event.excerpt}</p>
-      <div class="card info">
-        <div><span>Lugar</span><strong>{event.location}</strong></div>
-        {
-          schedule && (
-            <div>
-              <span>Hora de Lima</span>
-              <strong>{schedule}</strong>
-            </div>
-          )
-        }
+  <article class="page-head" data-event-detail data-event-date={event.date}>
+    <div class="container">
+      <a class="back-link" href="/eventos">Todos los eventos</a>
+      <h1 class="page-title">{event.title}</h1>
+      <div class="detail">
         <div>
-          <span>Estado</span>
-          <strong data-event-status>{event.status === 'upcoming' ? 'Próximo' : 'Finalizado'}</strong
-          >
+          <p class="lead">{event.excerpt}</p>
+          {event.status === 'upcoming' && <EventActions event={event} />}
         </div>
+        <dl class="info">
+          <div>
+            <dt>Fecha</dt>
+            <dd>{formatDate(event.date)}</dd>
+          </div>
+          {
+            schedule && (
+              <div>
+                <dt>Hora de Lima</dt>
+                <dd>{schedule}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Lugar</dt>
+            <dd>{event.location}</dd>
+          </div>
+          <div>
+            <dt>Modalidad</dt>
+            <dd>{event.mode}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd data-event-status>{event.status === 'upcoming' ? 'Próximo' : 'Finalizado'}</dd>
+          </div>
+        </dl>
       </div>
-      {event.status === 'upcoming' && <EventActions event={event} />}
       {
         event.imageSrc && event.imageAlt && (
           <img
-            class="event-cover"
+            class="cover"
             src={event.imageSrc}
             alt={event.imageAlt}
             width="1200"
@@ -56,19 +70,17 @@ const eventPillars = getEventPillars(event, pillars);
       {
         eventPillars.length > 0 && (
           <section class="organizers" aria-labelledby="organizers-title" data-event-organizers>
-            <p class="eyebrow">Estructura LEAD</p>
             <h2 id="organizers-title">Organizado por</h2>
-            <div class="organizer-list">
+            <ul>
               {eventPillars.map((pillar) => (
-                <a href={`/nosotros/pilares/${pillar.slug}`}>
-                  <span class="organizer-icon">
+                <li style={`--strand:${getStrandColor(pillar.order)}`}>
+                  <a href={`/nosotros/pilares/${pillar.slug}`}>
                     <PillarIcon icon={pillar.icon} />
-                  </span>
-                  <span>{pillar.name}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
+                    {pillar.name}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )
       }
@@ -89,88 +101,63 @@ const eventPillars = getEventPillars(event, pillars);
 
 <style>
   .detail {
-    max-width: 850px;
-  }
-  .back {
-    display: inline-block;
-    margin-bottom: 34px;
-    color: var(--muted);
-    text-decoration: none;
+    display: grid;
+    gap: 44px clamp(40px, 7vw, 96px);
+    margin-top: 32px;
   }
   .lead {
-    font-size: 1.2rem;
-    color: #d0d0d6;
-  }
-  .event-cover {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    margin: 30px 0;
-    border: 1px solid var(--ink-700);
-    border-radius: var(--radius);
-    object-fit: cover;
-    background: var(--ink-800);
+    max-width: 52ch;
+    margin: 0;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
   }
   .info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 18px;
-    margin: 28px 0;
+    margin: 0;
   }
   .info div {
     display: grid;
-    gap: 4px;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 16px;
+    border-top: 1px solid var(--line);
+    padding-block: 14px;
   }
-  .info span {
-    color: var(--muted);
-    font-size: 0.82rem;
+  dt {
+    color: var(--mist);
   }
-  .info strong {
-    font-size: 1.05rem;
+  dd {
+    margin: 0;
+    font-weight: 650;
+  }
+  .cover {
+    margin-top: 64px;
   }
   .organizers {
-    margin: 42px 0;
-    padding-top: 34px;
-    border-top: 1px solid var(--ink-800);
+    margin-top: 64px;
   }
   .organizers h2 {
-    margin: 0;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
+    font-weight: 700;
   }
-  .organizer-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 20px;
+  .organizers ul {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
   }
-  .organizer-list a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .organizers a {
+    display: flex;
+    min-height: 72px;
     align-items: center;
-    gap: 12px;
-    border: 1px solid var(--ink-700);
-    border-radius: 12px;
-    padding: 14px;
-    background: var(--ink-900);
-    font-weight: 800;
+    gap: 18px;
+    border-top: 9px solid var(--strand);
+    font-size: 1.25rem;
+    font-weight: 650;
     text-decoration: none;
   }
-  .organizer-icon {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    border-radius: 10px;
-    background: rgba(232, 62, 120, 0.1);
-    color: var(--rose-200);
+  .organizers a:hover {
+    color: var(--rose-soft);
   }
-  .organizer-icon :global(svg) {
-    width: 21px;
-    height: 21px;
-  }
-  @media (max-width: 640px) {
-    .organizer-list {
-      grid-template-columns: 1fr;
+  @media (min-width: 900px) {
+    .detail {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
   }
 </style>

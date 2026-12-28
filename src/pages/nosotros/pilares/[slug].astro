@@ -4,6 +4,7 @@ import MemberCard from '@/components/MemberCard.astro';
 import PillarIcon from '@/components/PillarIcon.astro';
 import { selectPastEvents, selectUpcomingEvents } from '@/data/eventAgenda';
 import { getEventPillars, getMembersForPillar } from '@/data/organization';
+import { getStrandColor } from '@/lib/strands';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { Pillar } from '@/models/content';
 import { contentRepository } from '@/services/content/repository';
@@ -36,29 +37,22 @@ const pastEvents = selectPastEvents(relatedEvents);
 ---
 
 <BaseLayout title={pillar.name} description={pillar.summary}>
-  <article>
-    <header class="section pillar-hero" data-pillar-purpose>
+  <article style={`--strand:${getStrandColor(pillar.order)}`}>
+    <header class="page-head pillar-head" data-pillar-purpose>
       <div class="container">
-        <a class="back-link" href="/nosotros">← Nuestra estructura</a>
-        <div class="hero-grid">
-          <div class="pillar-emblem">
-            <PillarIcon icon={pillar.icon} />
-            <span aria-hidden="true">{String(pillar.order).padStart(2, '0')}</span>
-          </div>
-          <div>
-            <p class="eyebrow">Pilar de LEAD UNMSM</p>
-            <h1 class="section-title">{pillar.name}</h1>
-            <p class="pillar-summary">{pillar.summary}</p>
-          </div>
+        <a class="back-link" href="/nosotros#pilares">Todos los pilares</a>
+        <h1 class="page-title">{pillar.name}</h1>
+        <p class="section-copy">{pillar.summary}</p>
+        <div class="strand">
+          <PillarIcon icon={pillar.icon} />
         </div>
       </div>
     </header>
 
     {
       directors.length > 0 && (
-        <section class="section toned" aria-labelledby="director-title" data-pillar-members>
-          <div class="container narrow">
-            <p class="eyebrow">Liderazgo del pilar</p>
+        <section class="section" aria-labelledby="director-title" data-pillar-members>
+          <div class="container">
             <h2 class="section-title" id="director-title">
               Dirección
             </h2>
@@ -76,7 +70,6 @@ const pastEvents = selectPastEvents(relatedEvents);
       teamMembers.length > 0 && (
         <section class="section" aria-labelledby="members-title" data-pillar-members>
           <div class="container">
-            <p class="eyebrow">Personas</p>
             <h2 class="section-title" id="members-title">
               Equipo del pilar
             </h2>
@@ -93,15 +86,14 @@ const pastEvents = selectPastEvents(relatedEvents);
     {
       upcomingEvents.length > 0 && (
         <section
-          class="section events-section toned"
+          class="section events-section"
           aria-labelledby="upcoming-title"
           data-pillar-events="upcoming"
           data-event-section
         >
-          <div class="container">
+          <div class="container split">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">Agenda relacionada</p>
                 <h2 class="section-title" id="upcoming-title">
                   Próximos eventos
                 </h2>
@@ -129,10 +121,9 @@ const pastEvents = selectPastEvents(relatedEvents);
           data-event-section
           hidden={pastEvents.length === 0}
         >
-          <div class="container">
+          <div class="container split">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">Trayectoria</p>
                 <h2 class="section-title" id="past-title">
                   Eventos anteriores
                 </h2>
@@ -147,14 +138,16 @@ const pastEvents = selectPastEvents(relatedEvents);
         </section>
       )
     }
-    <section class="section participate" aria-labelledby="participate-title">
+    <section class="section petal" aria-labelledby="participate-title">
       <div class="container">
-        <h2 id="participate-title">¿Quieres participar o proponer una actividad?</h2>
+        <h2 class="section-title" id="participate-title">
+          ¿Quieres participar o proponer una actividad?
+        </h2>
         <p class="section-copy">
           Escríbenos y cuéntanos qué te interesa de {pillar.name}. También puedes conocer los demás
           pilares del chapter.
         </p>
-        <div class="participate-actions">
+        <div class="actions">
           <a class="button button-primary" href="/#contacto">Escribir al equipo</a>
           <a class="button button-secondary" href="/nosotros#pilares">Ver todos los pilares</a>
         </div>
@@ -170,140 +163,43 @@ const pastEvents = selectPastEvents(relatedEvents);
 </script>
 
 <style>
-  .pillar-hero {
-    min-height: 510px;
-    display: grid;
-    align-items: center;
-    background:
-      radial-gradient(circle at 82% 14%, rgba(232, 62, 120, 0.14), transparent 25rem),
-      linear-gradient(180deg, transparent, rgba(11, 23, 40, 0.65));
+  .pillar-head {
+    overflow: hidden;
   }
-
-  .back-link {
-    display: inline-block;
-    margin-bottom: 58px;
-    color: var(--muted);
-    font-weight: 750;
-    text-decoration: none;
+  /* Continúa el hilo que este pilar tiene en la portada. */
+  .strand {
+    position: relative;
+    margin-top: clamp(48px, 7vw, 88px);
+    padding-top: 40px;
+    color: var(--strand);
   }
-
-  .hero-grid {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(28px, 6vw, 70px);
+  .strand::before {
+    position: absolute;
+    top: 0;
+    left: -50vw;
+    width: 200vw;
+    height: 14px;
+    background: var(--strand);
+    content: '';
   }
-
-  .pillar-emblem {
-    display: grid;
-    width: clamp(100px, 15vw, 148px);
-    aspect-ratio: 1;
-    place-content: center;
-    justify-items: center;
-    gap: 8px;
-    border: 1px solid rgba(240, 125, 164, 0.4);
-    border-radius: 30px;
-    background: rgba(232, 62, 120, 0.08);
-    color: var(--rose-200);
+  .strand :global(svg) {
+    display: block;
+    width: 64px;
+    height: 64px;
   }
-
-  .pillar-emblem :global(svg) {
-    width: 44px;
-    height: 44px;
+  .section:not(.petal) {
+    padding-top: 0;
   }
-
-  .pillar-emblem span {
-    color: rgba(247, 247, 248, 0.38);
-    font-size: 0.76rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-  }
-
-  .pillar-summary {
-    max-width: 760px;
-    margin: 24px 0 0;
-    color: #d4deea;
-    font-size: clamp(1.08rem, 2.3vw, 1.38rem);
-  }
-
-  .toned {
-    border-block: 1px solid var(--ink-800);
-    background: var(--ink-900);
-  }
-
-  .narrow {
-    max-width: 940px;
-  }
-
   .director-list,
-  .member-grid,
-  .event-grid {
+  .member-grid {
     display: grid;
-    gap: 18px;
-    margin-top: 34px;
+    gap: 48px clamp(24px, 3vw, 40px);
+    margin-top: 40px;
   }
-
-  .director-list {
-    grid-template-columns: 1fr;
+  .member-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   }
-
-  .member-grid,
-  .event-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .participate {
-    border-top: 1px solid var(--ink-800);
-  }
-
-  .participate h2 {
-    margin: 0;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    line-height: 1.15;
-  }
-
-  .participate-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
-  }
-
-  .section-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  @media (max-width: 820px) {
-    .member-grid,
-    .event-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 620px) {
-    .pillar-hero {
-      min-height: auto;
-    }
-
-    .back-link {
-      margin-bottom: 36px;
-    }
-
-    .hero-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .pillar-emblem {
-      width: 88px;
-      border-radius: 22px;
-    }
-
-    .section-heading {
-      align-items: flex-start;
-      flex-direction: column;
-    }
+  .section-heading .button {
+    margin-top: 28px;
   }
 </style>

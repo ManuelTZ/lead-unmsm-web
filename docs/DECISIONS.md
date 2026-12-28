@@ -136,11 +136,11 @@ La portada permite elegir desde Decap entre ningún fondo, una imagen o un video
 
 Eventos y noticias pueden publicar una imagen principal subida por Decap, visible tanto en la tarjeta como en el detalle. Cada imagen editorial exige una descripción accesible y solo se aceptan rutas locales de `public/uploads` o `public/brand`; una configuración incompleta se omite junto con la entrada para no publicar contenido visual sin contexto. Equipo conserva su fotografía individual con texto alternativo derivado del nombre.
 
-## ADR-023 — LEAD Perú como enlace institucional administrable
+## ADR-023 — LEAD Americas como enlace institucional administrable
 
 **Estado:** aceptado.
 
-La navegación muestra un botón externo hacia LEAD Perú en escritorio y móvil. Su URL vive en la configuración editorial, se valida como HTTPS y se abre en una pestaña nueva sin conceder acceso a la página de origen.
+La navegación muestra un botón externo hacia LEAD Americas en escritorio y móvil. Su URL vive en la configuración editorial, se valida como HTTPS y se abre en una pestaña nueva sin conceder acceso a la página de origen.
 
 ## ADR-024 — Contacto mediante Netlify Forms
 
@@ -223,3 +223,15 @@ Nosotros omite los cargos sin titular en lugar de repetir “Por anunciar”. El
 Decap CMS se carga en una versión exacta con hash de integridad; actualizarlo exige cambiar ambos valores. Netlify publica cabeceras contra iframes externos, detección de tipos y envío de formularios a terceros. La política no restringe todavía los scripts porque el sitio usa scripts y estilos en línea. Netlify, CI y desarrollo usan Node 22 desde `.nvmrc`.
 
 **Pendiente:** Netlify declara obsoleto Git Gateway y solo corregirá fallos graves de seguridad. Antes de sumar editores hay que decidir su reemplazo.
+
+## ADR-037 — Rediseño “seis hilos”
+
+**Estado:** aceptado; reemplaza el fondo azul noche y las estrellas de la portada, y adelanta la Fase 7 por pedido expreso del responsable del proyecto.
+
+Una cinta entra en la portada y se abre en un hilo por pilar, con su nombre y enlace. Representa el mensaje “nuestros pilares, un mismo propósito” y toma la forma del isotipo sin modificarlo. El color de cada hilo depende del orden del pilar y lo acompaña en Nosotros, su página, los filtros y los eventos. La cantidad de hilos sigue al CMS.
+
+La base vuelve a carbón y rosa, como pide `AGENTS.md`. El campo rosa claro se reserva para invitar a escribir. Se retiran los rótulos sobre los títulos, también del CMS, porque repetían el contenido. El interruptor de animación de Inicio controla ahora el despliegue de la cinta, que ocurre una vez y respeta el movimiento reducido.
+
+**Dependencia:** `@fontsource-variable/archivo` (licencia OFL). Aloja la tipografía en el sitio, sin peticiones a terceros; el archivo principal pesa unos 103 KB.
+
+**Pendiente:** la validación con 5–8 personas de `docs/09-ux-research-plan.md` no se ha hecho.

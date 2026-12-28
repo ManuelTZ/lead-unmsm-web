@@ -28,7 +28,7 @@ collections:
               - { label: Convocatoria abierta, name: open, widget: boolean, default: false }
               - { label: Formulario de Google, name: formUrl, widget: string, required: false }
               - { label: Fecha de cierre, name: deadline, widget: datetime, required: false }
-          - { label: Enlace de LEAD Perú, name: leadPeruUrl, widget: string, required: true }
+          - { label: Enlace de LEAD Americas, name: leadPeruUrl, widget: string, required: true }
           - label: Redes sociales
             name: socials
             widget: object
@@ -42,7 +42,6 @@ collections:
         file: src/content/home.json
         format: json
         fields:
-          - { label: Etiqueta superior, name: eyebrow, widget: string }
           - { label: Título, name: title, widget: string }
           - { label: Introducción, name: introduction, widget: text }
           - label: Acción principal
@@ -99,7 +98,6 @@ collections:
                   - { label: 👥 Equipo, value: team }
                   - { label: 🤝 Alianzas, value: alliances }
               - { label: Mostrar sección, name: enabled, widget: boolean, default: true }
-              - { label: Etiqueta superior, name: eyebrow, widget: string, required: true }
               - { label: Título, name: title, widget: string, required: true }
               - { label: Introducción, name: introduction, widget: text, required: true }
 

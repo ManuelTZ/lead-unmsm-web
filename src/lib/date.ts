@@ -18,3 +18,14 @@ export function getTodayInLima(now: Date = new Date()): string {
     timeZone: 'America/Lima',
   }).format(now);
 }
+
+/** Partes de la fecha para destacar el día en la agenda. */
+export function formatDateParts(date: string, locale = 'es-PE'): { day: string; month: string } {
+  const parsed = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return { day: '', month: date };
+  const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
+    .format(parsed)
+    .replace('.', '')
+    .toLowerCase();
+  return { day: String(parsed.getUTCDate()), month: `${month} ${parsed.getUTCFullYear()}` };
+}

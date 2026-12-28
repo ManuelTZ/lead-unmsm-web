@@ -3,6 +3,7 @@ import EventCard from '@/components/EventCard.astro';
 import FollowLinks from '@/components/FollowLinks.astro';
 import { selectPastEvents, selectUpcomingEvents } from '@/data/eventAgenda';
 import { getEventPillars } from '@/data/organization';
+import { getStrandColor } from '@/lib/strands';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contentRepository } from '@/services/content/repository';
 
@@ -16,10 +17,9 @@ const past = selectPastEvents(events);
 ---
 
 <BaseLayout title="Agenda y eventos">
-  <section class="section events-hero">
+  <section class="page-head">
     <div class="container">
-      <p class="eyebrow">Agenda LEAD</p>
-      <h1 class="section-title">Aprende, conecta y transforma ideas en acción</h1>
+      <h1 class="page-title">Aprende, conecta y transforma ideas en acción</h1>
       <p class="section-copy">
         Explora encuentros para fortalecer habilidades, compartir conocimiento y crear impacto desde
         la comunidad universitaria.
@@ -43,6 +43,7 @@ const past = selectPastEvents(events);
               class="filter-chip"
               href={`/eventos?pillar=${pillar.slug}`}
               data-pillar-filter={pillar.slug}
+              style={`--strand:${getStrandColor(pillar.order)}`}
             >
               {pillar.name}
             </a>
@@ -54,10 +55,10 @@ const past = selectPastEvents(events);
 
   {
     events.length === 0 ? (
-      <section class="section toned">
-        <div class="container empty-state" role="status">
-          <h2>Actualmente no hay eventos programados.</h2>
-          <p class="muted">
+      <section class="section">
+        <div class="container" role="status">
+          <h2 class="section-title">Actualmente no hay eventos programados.</h2>
+          <p class="section-copy">
             Anunciamos cada actividad en nuestras redes. Síguenos para enterarte de la próxima.
           </p>
           <FollowLinks />
@@ -65,15 +66,14 @@ const past = selectPastEvents(events);
       </section>
     ) : (
       <>
-        <div class="filter-empty container" role="status" data-filter-empty hidden>
-          <p class="eyebrow">Agenda filtrada</p>
-          <h2>No hay eventos vinculados a este pilar.</h2>
-          <p>Prueba otro filtro o vuelve a consultar la agenda completa.</p>
+        <div class="section container" role="status" data-filter-empty hidden>
+          <h2 class="section-title">No hay eventos vinculados a este pilar.</h2>
+          <p class="section-copy">Prueba otro filtro o vuelve a consultar la agenda completa.</p>
         </div>
-        <section class="section toned" data-event-section hidden={upcoming.length === 0}>
-          <div class="container">
-            <h2>Próximos</h2>
-            <div class="grid grid-3" data-upcoming-events>
+        <section class="section" data-event-section hidden={upcoming.length === 0}>
+          <div class="container split">
+            <h2 class="section-title">Próximos</h2>
+            <div data-upcoming-events>
               {upcoming.map((event) => (
                 <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
               ))}
@@ -81,9 +81,9 @@ const past = selectPastEvents(events);
           </div>
         </section>
         <section class="section" data-event-section hidden={past.length === 0}>
-          <div class="container">
-            <h2>Eventos anteriores</h2>
-            <div class="grid grid-3" data-past-events>
+          <div class="container split">
+            <h2 class="section-title">Eventos anteriores</h2>
+            <div data-past-events>
               {past.map((event) => (
                 <EventCard event={event} pillars={getEventPillars(event, activePillars)} />
               ))}
@@ -159,80 +159,39 @@ const past = selectPastEvents(events);
 </script>
 
 <style>
-  .events-hero {
-    padding-bottom: 58px;
-  }
-
   .filter-shell {
     position: sticky;
     z-index: 4;
-    top: 70px;
-    border-block: 1px solid var(--ink-800);
-    background: rgba(7, 17, 31, 0.94);
-    backdrop-filter: blur(18px);
+    top: var(--header-height);
+    background: var(--carbon);
   }
-
   .pillar-filters {
     display: flex;
-    gap: 9px;
+    gap: 28px;
     overflow-x: auto;
-    padding-block: 14px;
-    scrollbar-width: thin;
+    scrollbar-width: none;
   }
-
   .filter-chip {
     display: inline-flex;
-    min-height: 40px;
+    min-height: 56px;
     flex: 0 0 auto;
     align-items: center;
-    border: 1px solid var(--ink-700);
-    border-radius: 999px;
-    padding: 8px 14px;
-    color: #d5e0ed;
-    font-size: 0.84rem;
-    font-weight: 800;
+    border-bottom: 7px solid transparent;
+    color: var(--mist);
+    font-weight: 600;
     text-decoration: none;
   }
-
+  .filter-chip:hover {
+    color: var(--white);
+  }
+  .filter-chip:focus-visible {
+    outline-offset: -4px;
+  }
   .filter-chip[aria-current='page'] {
-    border-color: var(--rose-300);
-    background: var(--rose-500);
-    color: #19050d;
+    border-bottom-color: var(--strand, var(--rose));
+    color: var(--white);
   }
-
-  .toned {
-    background: var(--ink-900);
-    border-block: 1px solid var(--ink-800);
-  }
-
-  h2 {
-    margin: 0 0 22px;
-    font-size: 2rem;
-  }
-
-  .empty-state {
-    max-width: 760px;
-  }
-
-  .filter-empty {
-    margin-block: 66px;
-    border: 1px dashed var(--ink-700);
-    border-radius: var(--radius);
-    padding: 32px;
-  }
-
-  .filter-empty h2 {
-    margin-bottom: 8px;
-  }
-
-  .filter-empty p:last-child {
-    margin-bottom: 0;
-    color: var(--muted);
-  }
-
-  @media (hover: hover) {
-    .filter-chip:hover {
-      border-color: var(--rose-300);
-    }
+  [data-event-section] + [data-event-section] {
+    padding-top: 0;
   }
 </style>

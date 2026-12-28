@@ -27,123 +27,63 @@ test('home muestra navegación y CTA principal', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Explorar eventos' })).toBeVisible();
 });
 
-test('home muestra la animación decorativa configurada desde el CMS', async ({
-  page,
-  isMobile,
-}) => {
+test('la portada abre la cinta en un hilo enlazado por cada pilar', async ({ page }) => {
   await page.goto('/');
 
-  const stars = page.locator('[data-lead-stars]');
-  await expect(stars).toBeVisible();
-  await expect(stars).toHaveAttribute('aria-hidden', 'true');
-  const starLayers = stars.locator('[data-star-layer]');
-  await expect(starLayers).toHaveCount(3);
-  const visibleStarCount = await starLayers.evaluateAll((layers) =>
-    layers.reduce(
-      (total, layer) =>
-        total + (getComputedStyle(layer).backgroundImage.match(/radial-gradient/g)?.length ?? 0),
-      0,
-    ),
-  );
-  expect(visibleStarCount).toBeGreaterThanOrEqual(64);
-  await expect(stars).toHaveCSS('opacity', isMobile ? '0.7' : '0.82');
+  const strands = page.getByRole('navigation', { name: 'Nuestros pilares' });
+  await expect(strands.locator('[data-strand]')).toHaveCount(activePillarCount);
+  const links = strands.getByRole('link');
+  await expect(links).toHaveCount(activePillarCount);
 
-  const dustStars = stars.locator('[data-star-layer="dust"]');
-  const farStars = stars.locator('[data-star-layer="far"]');
-  const nearStars = stars.locator('[data-star-layer="near"]');
-  await expect(dustStars).toHaveCSS('background-image', 'none');
-  await expect(dustStars).toHaveCSS('filter', 'none');
-  await expect(dustStars).toHaveCSS('mix-blend-mode', 'normal');
-  const starPoints = dustStars.locator('[data-star-point]');
-  await expect(starPoints).toHaveCount(220);
-  const uniquePositions = await starPoints.evaluateAll(
-    (points) =>
-      new Set(
-        points.map(
-          (point) =>
-            `${point.style.getPropertyValue('--star-x')}:${point.style.getPropertyValue('--star-y')}`,
-        ),
-      ).size,
-  );
-  expect(uniquePositions).toBeGreaterThanOrEqual(215);
-  await expect(dustStars.locator('[data-star-bright]')).not.toHaveCount(0);
-  const twinklingStars = dustStars.locator('[data-star-twinkle]');
-  expect(await twinklingStars.count()).toBeGreaterThanOrEqual(40);
-  await expect(twinklingStars.first()).toHaveCSS('animation-name', 'point-twinkle');
-  await expect(dustStars).toHaveCSS('animation-name', 'none');
-  await expect(farStars).toHaveCSS('animation-name', 'star-twinkle-far');
-  await expect(nearStars).toHaveCSS('animation-name', 'star-twinkle-near');
-
-  const hero = page.locator('.hero');
-  const heroBox = await hero.boundingBox();
-  expect(heroBox).not.toBeNull();
-  await page.mouse.move(heroBox!.x + heroBox!.width * 0.8, heroBox!.y + heroBox!.height * 0.45);
-  await expect
-    .poll(async () =>
-      Math.abs(
-        Number.parseFloat(
-          await stars.evaluate((element) =>
-            getComputedStyle(element).getPropertyValue('--stars-near-x'),
-          ),
-        ),
-      ),
-    )
-    .toBeGreaterThan(4);
-
-  await page.evaluate(() => window.scrollTo(0, 360));
-  await expect
-    .poll(async () =>
-      Number.parseFloat(
-        await stars.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue('--stars-near-scroll'),
-        ),
-      ),
-    )
-    .toBeGreaterThan(8);
-
-  const animation = page.locator('[data-lead-animation]');
-  await expect(animation).toBeVisible();
-  await expect(animation).toHaveAttribute('aria-hidden', 'true');
-  const glow = animation.locator('[data-lead-glow]');
-  await expect(glow).toHaveCount(1);
-  await expect(glow).toHaveCSS('animation-name', 'background-breath');
-  await expect(glow).toHaveCSS('animation-duration', '24s');
-  await expect(animation.locator('[data-lead-spiral]')).toHaveCount(0);
-  await expect(animation.locator('svg')).toHaveCount(0);
+  await links.first().click();
+  await expect(page).toHaveURL(/\/nosotros\/pilares\//);
 });
 
-test('el fondo estrellado respeta la preferencia de movimiento reducido', async ({ page }) => {
+test('la cinta respeta la preferencia de movimiento reducido', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
-  const stars = page.locator('[data-lead-stars]');
-  const layers = stars.locator('[data-star-layer]');
-  await expect(layers).toHaveCount(3);
-  for (const layer of await layers.all()) {
-    await expect(layer).toHaveCSS('animation-name', 'none');
-    await expect(layer).toHaveCSS('transform', 'none');
+  for (const drawing of await page.locator('[data-strands] svg').all()) {
+    await expect(drawing).toHaveCSS('animation-name', 'none');
   }
-  await expect(stars.locator('[data-star-twinkle]').first()).toHaveCSS('animation-name', 'none');
+});
 
-  const heroBox = await page.locator('.hero').boundingBox();
-  expect(heroBox).not.toBeNull();
-  await page.mouse.move(heroBox!.x + heroBox!.width * 0.8, heroBox!.y + heroBox!.height * 0.4);
-  await page.evaluate(() => window.scrollTo(0, 360));
-
-  await expect
-    .poll(() =>
-      stars.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue('--stars-near-x').trim(),
-      ),
-    )
-    .toBe('0px');
-  await expect
-    .poll(() =>
-      stars.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue('--stars-near-scroll').trim(),
-      ),
-    )
-    .toBe('0px');
+test('el titular y las acciones no quedan sobre la cinta', async ({ page, isMobile }) => {
+  for (const width of isMobile ? [320, 412] : [900, 1024, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const overlaps = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.hero h1, .hero-copy, .hero .button')].map(
+        (element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return [...range.getClientRects()];
+        },
+      );
+      return [...document.querySelectorAll<SVGPathElement>('[data-strands] path')].some((path) => {
+        if (!path.getClientRects().length) return false;
+        const matrix = path.getScreenCTM()!;
+        const length = path.getTotalLength();
+        for (let at = 0; at < length; at += 6) {
+          const point = path.getPointAtLength(at).matrixTransform(matrix);
+          if (
+            boxes
+              .flat()
+              .some(
+                (box) =>
+                  point.x > box.left - 8 &&
+                  point.x < box.right + 8 &&
+                  point.y > box.top - 8 &&
+                  point.y < box.bottom + 8,
+              )
+          )
+            return true;
+        }
+        return false;
+      });
+    });
+    expect(overlaps, `${width}px`).toBe(false);
+  }
 });
 
 test('home respeta el orden de las secciones activadas desde el CMS', async ({ page }) => {
@@ -228,7 +168,7 @@ test('el encabezado muestra el logo oficial', async ({ page }) => {
     .toBeGreaterThan(0);
 });
 
-test('el encabezado enlaza al sitio institucional de LEAD Perú', async ({ page }) => {
+test('el encabezado enlaza al sitio institucional de LEAD Americas', async ({ page }) => {
   await page.goto('/');
 
   const menu = page.getByText('Menú', { exact: true });
@@ -236,7 +176,7 @@ test('el encabezado enlaza al sitio institucional de LEAD Perú', async ({ page 
     await menu.click();
   }
 
-  const leadPeruLink = page.getByRole('link', { name: 'LEAD Perú', exact: true }).filter({
+  const leadPeruLink = page.getByRole('link', { name: 'LEAD Americas', exact: true }).filter({
     visible: true,
   });
   await expect(leadPeruLink).toHaveAttribute('href', 'https://www.leadmindset.org/');
@@ -343,7 +283,7 @@ test('footer moderno presenta marca, navegación e iconos sociales', async ({ pa
   await expect(linkedin).toHaveAttribute('href', 'https://www.linkedin.com/company/lead-unmsm');
   await expect(linkedin.locator('[data-social-icon]')).toHaveCount(1);
 
-  await expect(footer.getByRole('link', { name: 'Conocer LEAD Perú' })).toHaveAttribute(
+  await expect(footer.getByRole('link', { name: 'Conocer LEAD Americas' })).toHaveAttribute(
     'href',
     'https://www.leadmindset.org/',
   );
@@ -355,11 +295,11 @@ test('footer moderno presenta marca, navegación e iconos sociales', async ({ pa
   await expect(footerShell).toHaveCSS('background-image', 'none');
 });
 
-test('la interfaz usa una base visual azul noche', async ({ page }) => {
+test('la interfaz usa una base visual carbón', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 17, 31)');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07111F');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(27, 25, 28)');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1B191C');
 });
 
 test('el countdown no interrumpe al lector de pantalla cada segundo', async ({ page }) => {

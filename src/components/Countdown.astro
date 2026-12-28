@@ -7,7 +7,7 @@ const { deadline, label = 'Convocatoria' } = Astro.props;
 ---
 
 <section class="countdown" data-countdown data-deadline={deadline} aria-label={label}>
-  <p class="eyebrow">{label}</p>
+  <p class="label">{label}</p>
   <div class="units" data-units hidden role="timer" aria-label="Tiempo restante">
     <span><b data-days>0</b><small>días</small></span>
     <span><b data-hours>0</b><small>horas</small></span>
@@ -69,35 +69,30 @@ const { deadline, label = 'Convocatoria' } = Astro.props;
 
 <style>
   .countdown {
-    padding: 18px 0 0;
+    margin-top: 36px;
+  }
+  .label {
+    margin: 0 0 10px;
+    font-weight: 650;
   }
   .countdown-action {
     margin-top: 20px;
   }
   .units {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(64px, 1fr));
-    gap: 8px;
-    max-width: 420px;
-  }
-  .units[hidden] {
-    display: none;
-  }
-  .units span {
-    border: 1px solid var(--ink-700);
-    border-radius: 10px;
-    padding: 12px 8px;
-    text-align: center;
-    background: var(--ink-900);
+    display: flex;
+    gap: clamp(18px, 3vw, 32px);
   }
   .units b {
     display: block;
-    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-stretch: 112%;
+    font-weight: 720;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
   .units small {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
+    color: var(--mist);
+    font-size: 0.9rem;
   }
 </style>

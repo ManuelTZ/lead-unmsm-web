@@ -9,7 +9,7 @@ describe('configuración editorial del sitio', () => {
     });
   });
 
-  it('publica el enlace institucional de LEAD Perú', () => {
+  it('publica el enlace institucional de LEAD Americas', () => {
     expect(siteConfig.leadPeruUrl).toBe('https://www.leadmindset.org/');
   });
 

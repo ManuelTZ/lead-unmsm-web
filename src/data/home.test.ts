@@ -54,7 +54,6 @@ describe('secciones administrables del inicio', () => {
   const eventSection = {
     sectionType: 'events',
     enabled: true,
-    eyebrow: 'Agenda',
     title: 'Próximos eventos',
     introduction: 'Actividades publicadas por el equipo.',
   };
@@ -63,7 +62,6 @@ describe('secciones administrables del inicio', () => {
     const allianceSection = {
       ...eventSection,
       sectionType: 'alliances',
-      eyebrow: 'Colaboraciones',
       title: 'Construyamos oportunidades',
     };
 

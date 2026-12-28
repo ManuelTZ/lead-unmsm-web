@@ -94,7 +94,7 @@ describe('regreso desde GitHub', () => {
     mockGitHub({ error: 'bad_verification_code' });
     const state = target.searchParams.get('state');
     const response = await get(`/callback?code=abc&state=${state}`, { Cookie: pair });
-    expect(await response.text()).toContain('TOKEN_REQUEST_FAILED');
+    expect(await response.text()).toContain('Motivo: bad_verification_code');
   });
 });
 
@@ -165,7 +165,9 @@ describe('renovación del acceso', () => {
     expect((await renew(origin, { grant_type: 'otro' })).status).toBe(400);
     expect((await renew(origin, null)).status).toBe(400);
     expect(github).not.toHaveBeenCalled();
-    expect((await renew(origin, valid)).status).toBe(401);
+    const expired = await renew(origin, valid);
+    expect(expired.status).toBe(401);
+    expect(await expired.json()).toEqual({ error: 'bad_refresh_token' });
   });
 });
 

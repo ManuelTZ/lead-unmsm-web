@@ -83,6 +83,10 @@ function popupPage(result: 'success' | 'error', data: Record<string, unknown>): 
 const fail = (errorCode: keyof typeof errors) =>
   popupPage('error', { error: errors[errorCode], errorCode });
 
+/** GitHub responde con códigos como bad_verification_code; cualquier otro texto se descarta. */
+const reasonOf = ({ error }: TokenResponse) =>
+  typeof error === 'string' && /^[\w ]{1,60}$/.test(error) ? error : 'desconocido';
+
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -139,9 +143,15 @@ async function finishSignIn(request: Request, url: URL, env: Env): Promise<Respo
     code,
     code_verifier: verifier,
     redirect_uri: `${url.origin}/callback`,
-  }).catch((): TokenResponse => ({}));
+  }).catch(() => null);
+  if (!token) return fail('TOKEN_REQUEST_FAILED');
   if (token.error === wrongCredentials) return fail('INCORRECT_CREDENTIALS');
-  if (!token.access_token) return fail('TOKEN_REQUEST_FAILED');
+  if (!token.access_token) {
+    return popupPage('error', {
+      error: `GitHub no entregó el acceso. Motivo: ${reasonOf(token)}.`,
+      errorCode: 'ACCESS_REJECTED',
+    });
+  }
 
   return popupPage('success', { token: token.access_token, refreshToken: token.refresh_token });
 }
@@ -162,7 +172,7 @@ async function renewAccess(request: Request, url: URL, env: Env): Promise<Respon
   // Un fallo de red es pasajero: el panel lo reintenta sin cerrar la sesión.
   if (!token) return json({ error: 'token_request_failed' }, 502);
   if (token.error === wrongCredentials) return json({ error: wrongCredentials }, 500);
-  if (!token.access_token) return json({ error: 'invalid_grant' }, 401);
+  if (!token.access_token) return json({ error: reasonOf(token) }, 401);
 
   return json({ access_token: token.access_token, refresh_token: token.refresh_token });
 }

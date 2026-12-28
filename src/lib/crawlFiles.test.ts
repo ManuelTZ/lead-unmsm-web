@@ -18,6 +18,7 @@ describe('buildPublicPaths', () => {
       '/nosotros/pilares/lead-academia/',
       '/noticias/',
       '/noticias/radar-stem/',
+      '/privacidad/',
     ]);
   });
 });

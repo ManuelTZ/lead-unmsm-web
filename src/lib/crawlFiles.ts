@@ -14,7 +14,7 @@ interface RobotsInput {
   allowIndexing: boolean;
 }
 
-const staticPaths = ['/', '/alianzas/', '/eventos/', '/nosotros/', '/noticias/'];
+const staticPaths = ['/', '/alianzas/', '/eventos/', '/nosotros/', '/noticias/', '/privacidad/'];
 
 function escapeXml(value: string): string {
   return value

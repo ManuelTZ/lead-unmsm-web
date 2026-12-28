@@ -24,3 +24,22 @@ test('nosotros omite el contenido institucional provisional', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Leadership Team', exact: true })).toHaveCount(0);
   await expect(page.getByText(/Copy provisional/)).toHaveCount(0);
 });
+
+test('el aviso de privacidad se encuentra antes de escribir y desde el pie', async ({ page }) => {
+  await page.goto('/alianzas');
+  const footerLink = page.getByRole('contentinfo').getByRole('link', { name: 'Privacidad' });
+  await expect(footerLink).toHaveAttribute('href', '/privacidad');
+  await page.locator('#contacto').getByRole('link', { name: 'aviso de privacidad' }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Aviso de privacidad' })).toBeVisible();
+  // Lo que exige informar el artículo 18 de la Ley 29733.
+  for (const topic of [
+    'Quién es responsable',
+    'Qué datos pedimos y para qué',
+    'Dónde se guardan y quién los recibe',
+    'Cuánto tiempo los conservamos',
+    'Tus derechos',
+  ]) {
+    await expect(page.getByRole('heading', { level: 2, name: topic })).toBeVisible();
+  }
+});

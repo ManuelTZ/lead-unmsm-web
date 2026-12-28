@@ -116,6 +116,7 @@ const currentYear = new Date().getFullYear();
 
     <div class="footer-bottom">
       <span>© {currentYear} {siteConfig.name}</span>
+      <a href="/privacidad">Privacidad</a>
     </div>
   </div>
 </footer>
@@ -198,8 +199,17 @@ const currentYear = new Date().getFullYear();
     margin: 0 0 8px;
   }
   .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
     padding-bottom: 32px;
     font-size: 0.9rem;
+  }
+  .footer-bottom a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
   }
   @media (min-width: 640px) {
     .footer-main {

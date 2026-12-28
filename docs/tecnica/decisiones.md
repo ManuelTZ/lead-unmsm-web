@@ -292,3 +292,11 @@ Netlify limita las publicaciones mensuales y resuelve también el acceso y el fo
 **Estado:** aceptado; reemplaza lo relativo a Netlify de ADR-016, ADR-024, ADR-038 y ADR-042.
 
 La dirección de Netlify nunca se difundió ni recibió mensajes, así que no hace falta redirigirla. Se eliminan `netlify.toml`, su acceso al panel, el formulario propio, sus asuntos y la página de confirmación. Sin enlace de Google Forms, el contacto ofrece Instagram y LinkedIn.
+
+## ADR-044 — Aviso de privacidad
+
+**Estado:** aceptado.
+
+`/privacidad` informa lo que pide el artículo 18 de la Ley N.° 29733 y se enlaza junto al botón de contacto y en el pie. El texto vive en la página, no en el panel, porque describe cómo funciona la web y debe cambiar junto con ella: por ejemplo, al añadir analítica, otro formulario o correo.
+
+**Pendiente de LEAD UNMSM:** revisión legal, domicilio del responsable, plazo concreto de conservación y registro del banco de datos ante la autoridad.

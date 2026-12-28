@@ -1,0 +1,115 @@
+---
+import { siteConfig } from '@/config/site';
+import { contactContent } from '@/data/contact';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const contactUrl = contactContent.formUrl || siteConfig.socials.instagram;
+---
+
+<BaseLayout
+  title="Aviso de privacidad"
+  description="Qué datos recibe LEAD UNMSM a través de su web, para qué los usa y cómo pedir que los corrija o elimine."
+>
+  <section class="page-head">
+    <div class="container">
+      <h1 class="page-title">Aviso de privacidad</h1>
+      <p class="section-copy">
+        Qué datos recibimos, para qué los usamos y cómo pedir que los corrijamos o eliminemos.
+      </p>
+    </div>
+  </section>
+
+  <section class="section notice-section">
+    <div class="container notice">
+      <h2>Quién es responsable</h2>
+      <p>
+        {siteConfig.name}, comunidad de estudiantes de la Universidad Nacional Mayor de San Marcos,
+        en Lima, Perú. Tratamos tus datos según la Ley N.° 29733, Ley de Protección de Datos
+        Personales, y su reglamento.
+      </p>
+
+      <h2>Qué datos pedimos y para qué</h2>
+      <p>
+        El formulario de contacto pide tu nombre, tu correo, el asunto y tu mensaje. Los usamos solo
+        para leer tu consulta, responderte y darle seguimiento. No los usamos para publicidad ni los
+        vendemos.
+      </p>
+      <p>
+        Escribirnos es voluntario, pero sin esos datos no podemos responderte. No incluyas
+        información sensible, como datos de salud, ni datos de otras personas.
+      </p>
+      <p>
+        Si te inscribes en un evento o una convocatoria, el formulario correspondiente te indicará
+        qué datos pide y para qué.
+      </p>
+
+      <h2>Dónde se guardan y quién los recibe</h2>
+      <p>
+        Las respuestas se guardan en Google Forms, en la cuenta de {siteConfig.name}. Las lee el
+        equipo encargado de responder. Google las almacena por encargo nuestro y puede hacerlo en
+        servidores fuera del Perú.
+      </p>
+      <p>
+        No entregamos tus datos a otras personas u organizaciones, salvo que lo autorices o una
+        autoridad lo exija según la ley.
+      </p>
+
+      <h2>Qué registra esta web</h2>
+      <p>
+        No usamos cookies de publicidad ni herramientas para medir tus visitas. Si cierras un aviso
+        emergente, tu navegador lo recuerda hasta que cierres la pestaña; ese dato no sale de tu
+        equipo.
+      </p>
+      <p>
+        Cloudflare aloja la web y procesa datos técnicos, como tu dirección IP, para mostrarla y
+        protegerla. Los enlaces a Google, Instagram, LinkedIn y otros sitios se rigen por sus
+        propias políticas.
+      </p>
+
+      <h2>Cuánto tiempo los conservamos</h2>
+      <p>
+        El tiempo necesario para atender tu mensaje y darle seguimiento. Después los eliminamos,
+        salvo que la ley obligue a conservarlos.
+      </p>
+
+      <h2>Tus derechos</h2>
+      <p>
+        Puedes pedirnos saber qué datos tuyos tenemos, corregirlos, eliminarlos u oponerte a que los
+        usemos. También puedes retirar tu consentimiento o pedir que quitemos de la web una foto o
+        un texto en el que aparezcas.
+      </p>
+      <p>
+        <a href={contactUrl} target="_blank" rel="noreferrer">Escríbenos</a> con el mismo correo que usaste
+        e indica qué necesitas. Responderemos dentro de los plazos que fija el reglamento de la ley.
+      </p>
+      <p>
+        Si no respondemos o no estás de acuerdo con la respuesta, puedes reclamar ante la Autoridad
+        Nacional de Protección de Datos Personales, del Ministerio de Justicia y Derechos Humanos.
+      </p>
+
+      <h2>Cambios</h2>
+      <p>
+        Publicaremos aquí cualquier cambio. Última actualización:
+        <time datetime="2026-12-28">28 de diciembre de 2026</time>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .notice-section {
+    padding-top: 0;
+  }
+  .notice h2 {
+    margin: 48px 0 12px;
+    font-size: 1.5rem;
+  }
+  .notice h2:first-child {
+    margin-top: 0;
+  }
+  .notice p {
+    max-width: 66ch;
+    margin: 0 0 1em;
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+</style>

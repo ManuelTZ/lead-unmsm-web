@@ -26,7 +26,7 @@ No marques una fase completa si su gate tiene pruebas rojas o datos demo que deb
 ## Pendientes conocidos
 
 - **Contenido real:** fotos, integrantes, aliados y formas de colaboración.
-- **Aviso de privacidad:** el formulario recoge nombre y correo; el texto debe aprobarlo LEAD UNMSM.
+- **Aviso de privacidad:** publicado en `/privacidad`; falta la revisión legal de LEAD UNMSM (ADR-044).
 - **Pruebas con usuarios:** falta hacer el [plan](plan-de-pruebas-con-usuarios.md).
 - **Actualización de herramientas:** Astro 7 y Vitest 5, que corrigen alertas de `npm audit` en dependencias de desarrollo.
 - **Política de scripts (CSP):** requiere retirar los scripts y estilos en línea.

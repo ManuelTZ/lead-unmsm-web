@@ -30,12 +30,6 @@ export interface NewsArticle {
   isDemo?: boolean;
 }
 
-export interface ImpactMetric {
-  label: string;
-  value: string;
-  isDemo?: boolean;
-}
-
 export interface Partner {
   name: string;
   url?: string;
@@ -68,14 +62,5 @@ export interface Member {
   bio?: string;
   imageSrc?: string;
   linkedinUrl?: string;
-  isDemo?: boolean;
-}
-
-export interface PressMention {
-  title: string;
-  outlet: string;
-  publishedAt: string;
-  url: string;
-  excerpt?: string;
   isDemo?: boolean;
 }

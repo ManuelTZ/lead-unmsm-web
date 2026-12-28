@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { events } from '@/data/events';
 import { members } from '@/data/members';
-import { metrics } from '@/data/metrics';
 import { news } from '@/data/news';
 import { partners } from '@/data/partners';
 import { pillars } from '@/data/pillars';
-import { press } from '@/data/press';
 import { localContentRepository } from './repository';
 
 interface CollectionCase {
@@ -18,10 +16,8 @@ const collections: CollectionCase[] = [
   { name: 'eventos', list: () => localContentRepository.listEvents(), source: events },
   { name: 'miembros', list: () => localContentRepository.listMembers(), source: members },
   { name: 'noticias', list: () => localContentRepository.listNews(), source: news },
-  { name: 'métricas', list: () => localContentRepository.listMetrics(), source: metrics },
   { name: 'aliados', list: () => localContentRepository.listPartners(), source: partners },
   { name: 'pilares', list: () => localContentRepository.listPillars(), source: pillars },
-  { name: 'prensa', list: () => localContentRepository.listPress(), source: press },
 ];
 
 describe('contrato del repositorio local de contenido', () => {

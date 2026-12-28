@@ -22,3 +22,11 @@ Al cerrar un PR, reemplaza el estado de la fase correspondiente por una nota con
 > 2026-08-15 — Fase 2.1: listado de eventos conectado a datos reales; unit + E2E verdes. Pendiente detalle.
 
 No marques una fase completa si su gate tiene pruebas rojas o datos demo que deberían ser reales.
+
+## Pendientes conocidos
+
+- **Contenido real:** fotos, integrantes, aliados y formas de colaboración.
+- **Aviso de privacidad:** el formulario recoge nombre y correo; el texto debe aprobarlo LEAD UNMSM.
+- **Pruebas con usuarios:** falta hacer el [plan](plan-de-pruebas-con-usuarios.md).
+- **Actualización de herramientas:** Astro 7 y Vitest 5, que corrigen alertas de `npm audit` en dependencias de desarrollo.
+- **Política de scripts (CSP):** requiere retirar los scripts y estilos en línea.

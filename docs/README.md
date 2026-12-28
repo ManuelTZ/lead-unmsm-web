@@ -11,5 +11,3 @@
 | Conocer el objetivo y el alcance          | [Especificación](producto/especificacion.md)                             |
 | Ver qué falta                             | [Roadmap](producto/roadmap.md) y [estado por fase](producto/estado.md)   |
 | Probar la web con personas                | [Plan de pruebas con usuarios](producto/plan-de-pruebas-con-usuarios.md) |
-
-La carpeta [`archivo`](archivo) guarda documentos históricos: el análisis del referente, el plan inicial del panel, los prompts del comienzo y la auditoría de diciembre de 2026.

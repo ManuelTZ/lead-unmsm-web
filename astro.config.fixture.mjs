@@ -12,7 +12,7 @@ export default defineConfig({
       alias: [
         // Estos archivos usan el contenido real; lo demás, los ejemplos.
         {
-          find: /^@content\/general\/(contact|home|metrics|press)\.json$/,
+          find: /^@content\/general\/(contact|home)\.json$/,
           replacement: `${path('./content/general')}/$1.json`,
         },
         { find: '@content', replacement: path('./tests/fixtures/content') },

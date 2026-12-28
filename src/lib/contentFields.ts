@@ -21,7 +21,7 @@ export const hasValidOptionalImage = ({ imageSrc, imageAlt }: RawEntry): boolean
     ? true
     : isLocalMediaPath(imageSrc) && isNonEmptyString(imageAlt);
 
-/** Decap guarda un campo vaciado como '' o null; para el sitio equivale a no tenerlo. */
+/** El panel guarda un campo vaciado como '' o null; para el sitio equivale a no tenerlo. */
 export const omitEmptyFields = (entry: RawEntry): RawEntry =>
   Object.fromEntries(
     Object.entries(entry).filter(

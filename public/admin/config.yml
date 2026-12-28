@@ -1,3 +1,4 @@
+# Panel de contenido (Sveltia CMS). Guía: docs/08-netlify-cms.md
 backend:
   name: github
   repo: ManuelTZ/lead-unmsm-web
@@ -6,62 +7,85 @@ backend:
   site_domain: lead-unmsm.netlify.app
   # Permiso mínimo mientras el repositorio sea público. Si pasa a privado, usar "repo".
   auth_scope: public_repo
-
-locale: es
-publish_mode: editorial_workflow
+  auth_methods:
+    - oauth
+publish_mode:
+  type: editorial_workflow
+  stages:
+    - draft
+    - pending_publish
+app_title: Panel LEAD UNMSM
+logo:
+  src: /brand/lead-mark.png
+site_url: https://lead-unmsm.netlify.app
+# Colores y letra de src/styles/global.css.
+theme:
+  colors:
+    accent:
+      light: '#c2255c'
+      dark: '#ee3f78'
+    background:
+      light: '#ffffff'
+      dark: '#1b191c'
+  fonts:
+    body: Archivo Variable
+    heading: Archivo Variable
+  border_radius: 8
+# Direcciones sin tildes para que los enlaces se compartan bien.
+slug:
+  encoding: ascii
+  clean_accents: true
 media_folder: public/uploads
 public_folder: /uploads
-logo_url: /brand/lead-mark.png
-site_url: /
-display_url: https://lead-unmsm.netlify.app
-
-collections:
-  - name: institutional
-    label: 🧭 Administración del sitio
-    files:
-      - name: site
-        label: ⚙️ Configuración general
-        file: src/content/site.json
-        format: json
-        fields:
-          - { label: Nombre, name: name, widget: string }
-          - { label: Descripción SEO, name: description, widget: text }
-          - label: Convocatoria
-            name: application
-            widget: object
-            fields:
-              - { label: Convocatoria abierta, name: open, widget: boolean, default: false }
-              - { label: Formulario de Google, name: formUrl, widget: string, required: false }
-              - { label: Fecha de cierre, name: deadline, widget: datetime, required: false }
-          - { label: Enlace de LEAD Americas, name: leadPeruUrl, widget: string, required: true }
-          - label: Redes sociales
-            name: socials
-            widget: object
-            fields:
-              - { label: Instagram, name: instagram, widget: string, required: false }
-              - { label: LinkedIn, name: linkedin, widget: string, required: false }
-              - { label: TikTok, name: tiktok, widget: string, required: false }
-
+# Solo fotos propias: sin bancos de imágenes, enlaces externos ni imágenes generadas.
+media_libraries:
+  stock_assets: false
+  image_creation: false
+  all:
+    max_file_size: 10485760
+    transformations:
+      raster_image:
+        format: webp
+        quality: 80
+        width: 1600
+        height: 1600
+editor:
+  assistant: false
+collection_groups:
+  - name: inicio
+    label: Inicio
+    singletons:
       - name: home
-        label: 🏠 Inicio
+        label: Portada
         file: src/content/home.json
-        format: json
         fields:
-          - { label: Título, name: title, widget: string }
-          - { label: Introducción, name: introduction, widget: text }
-          - label: Acción principal
+          - label: Título
+            name: title
+            widget: string
+          - label: Introducción
+            name: introduction
+            widget: text
+          - label: Botón principal
             name: primaryAction
             widget: object
             fields:
-              - { label: Texto, name: label, widget: string }
-              - { label: Enlace, name: href, widget: string }
-          - label: Acción secundaria
+              - label: Texto
+                name: label
+                widget: string
+              - label: Enlace
+                name: href
+                widget: string
+          - label: Botón secundario
             name: secondaryAction
             widget: object
             fields:
-              - { label: Texto, name: label, widget: string }
-              - { label: Enlace, name: href, widget: string }
-          - label: Apariencia del encabezado principal
+              - label: Texto
+                name: label
+                widget: string
+              - label: Enlace
+                name: href
+                widget: string
+          - label: Fondo de la portada
             name: heroAppearance
             widget: object
             collapsed: false
@@ -71,20 +95,33 @@ collections:
                 widget: select
                 default: none
                 options:
-                  - { label: Sin fondo multimedia, value: none }
-                  - { label: Imagen, value: image }
-                  - { label: Video, value: video }
+                  - label: Sin fondo multimedia
+                    value: none
+                  - label: Imagen
+                    value: image
+                  - label: Video
+                    value: video
               - label: Imagen de fondo o portada del video
                 name: backgroundImage
                 widget: image
+                choose_url: false
                 required: false
                 hint: Se usa como fondo o como portada mientras carga el video.
+                condition:
+                  field: backgroundType
+                  in:
+                    - image
+                    - video
               - label: Video de fondo
                 name: backgroundVideo
                 widget: file
+                choose_url: false
                 required: false
                 hint: Usa un archivo MP4 corto y optimizado para móviles.
-              - label: Mostrar respiración luminosa del fondo
+                condition:
+                  field: backgroundType
+                  eq: video
+              - label: Animar los hilos de la portada
                 name: animationEnabled
                 widget: boolean
                 default: true
@@ -94,88 +131,359 @@ collections:
             required: false
             summary: '{{fields.sectionType}} — {{fields.title}}'
             fields:
-              - label: Ventana o sección
+              - label: Contenido de la sección
                 name: sectionType
                 widget: select
                 options:
-                  - { label: 📅 Eventos, value: events }
-                  - { label: 🗞️ Noticias, value: news }
-                  - { label: 👥 Equipo, value: team }
-                  - { label: 🤝 Alianzas, value: alliances }
-              - { label: Mostrar sección, name: enabled, widget: boolean, default: true }
-              - { label: Título, name: title, widget: string, required: true }
-              - { label: Introducción, name: introduction, widget: text, required: true }
-
-      - name: contact
-        label: ✉️ Contáctanos — Inicio y Alianzas
-        file: src/content/contact.json
-        format: json
-        fields:
-          - { label: Título, name: title, widget: string, required: true }
-          - { label: Introducción, name: introduction, widget: text, required: true }
-          - label: Asuntos disponibles
-            name: subjects
-            widget: list
-            required: true
-            min: 1
-            field: { label: Asunto, name: subject, widget: string, required: true }
-
-      - name: popups
-        label: 📣 Popups y avisos
-        file: src/content/popups.json
-        format: json
-        fields:
-          - label: Avisos
-            name: items
-            widget: list
-            required: false
-            summary: '{{fields.title}} — {{fields.path}}'
+                  - label: 📅 Eventos
+                    value: events
+                  - label: 🗞️ Noticias
+                    value: news
+                  - label: 👥 Equipo
+                    value: team
+                  - label: 🤝 Alianzas
+                    value: alliances
+              - label: Mostrar sección
+                name: enabled
+                widget: boolean
+                default: true
+              - label: Título
+                name: title
+                widget: string
+                required: true
+              - label: Introducción
+                name: introduction
+                widget: text
+                required: true
+            label_singular: Sección
+        icon: home
+  - name: publicar
+    label: Eventos y noticias
+    collections:
+      - name: events
+        label: Eventos
+        label_singular: Evento
+        icon: event
+        folder: content/events
+        create: true
+        extension: json
+        identifier_field: title
+        slug: '{{fields.date}}-{{slug}}'
+        summary: '{{title}}'
+        field_groups:
+          - name: info
+            label: Lo esencial
             fields:
-              - {
-                  label: Identificador único,
-                  name: id,
-                  widget: string,
-                  hint: Usa minúsculas,
-                  números y guiones. Ejemplo: convocatoria-2026.,
-                }
-              - { label: Mostrar popup, name: enabled, widget: boolean, default: false }
-              - label: Página donde aparece
-                name: path
+              - label: Título
+                name: title
+                widget: string
+                required: true
+              - label: Fecha
+                name: date
+                widget: datetime
+                required: true
+                type: date
+              - label: Hora de inicio
+                name: startTime
+                widget: string
+                required: false
+                pattern:
+                  - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+                  - Usa el formato 24 horas, por ejemplo 18:00.
+                hint: Hora de Lima en formato 24 horas, por ejemplo 18:00.
+              - label: Hora de fin
+                name: endTime
+                widget: string
+                required: false
+                pattern:
+                  - ^([01][0-9]|2[0-3]):[0-5][0-9]$
+                  - Usa el formato 24 horas, por ejemplo 20:00.
+                hint: Opcional. Debe ser posterior a la hora de inicio.
+              - label: Modalidad
+                name: mode
                 widget: select
-                default: '/'
+                required: true
                 options:
-                  - { label: Todas las páginas, value: '*' }
-                  - { label: Inicio, value: '/' }
-                  - { label: Eventos y detalles, value: '/eventos' }
-                  - { label: Noticias y detalles, value: '/noticias' }
-                  - { label: Nosotros, value: '/nosotros' }
-                  - { label: Alianzas, value: '/alianzas' }
-              - { label: Título, name: title, widget: string, required: true }
-              - { label: Mensaje, name: message, widget: text, required: true }
-              - { label: Imagen del popup, name: imageSrc, widget: image, required: false }
-              - {
-                  label: Descripción accesible de la imagen del popup,
-                  name: imageAlt,
-                  widget: string,
-                  required: false,
-                  hint: Obligatoria cuando el popup tiene imagen.,
-                }
-              - { label: Texto del botón, name: actionLabel, widget: string, required: false }
-              - { label: Enlace del botón, name: actionUrl, widget: string, required: false }
-              - {
-                  label: Segundos antes de mostrar,
-                  name: delaySeconds,
-                  widget: number,
-                  value_type: int,
-                  min: 0,
-                  max: 30,
-                  default: 0,
-                }
-
-      - name: partners
-        label: 🤝 Alianzas
-        file: src/content/partners.json
+                  - Presencial
+                  - Virtual
+                  - Híbrido
+              - label: Ubicación
+                name: location
+                widget: string
+                required: true
+              - label: Resumen
+                name: excerpt
+                widget: text
+                required: true
+          - name: extra
+            label: Imagen e inscripción
+            fields:
+              - label: Imagen principal del evento
+                name: imageSrc
+                widget: image
+                choose_url: false
+                required: false
+              - label: ¿Qué se ve en la imagen?
+                name: imageAlt
+                widget: string
+                required: true
+                hint: 'Lo leen en voz alta los lectores de pantalla. Ejemplo: *Estudiantes en un taller de robótica*.'
+                condition:
+                  field: imageSrc
+                  empty: false
+              - label: Formulario de inscripción
+                name: registrationUrl
+                widget: string
+                required: false
+                hint: Enlace de Google Forms.
+          - name: org
+            label: Organización
+            fields:
+              - label: Pilares responsables
+                name: pillarSlugs
+                widget: relation
+                collection: pillars
+                search_fields:
+                  - name
+                display_fields:
+                  - name
+                value_field: '{{slug}}'
+                multiple: true
+                required: false
+                hint: Puede quedar vacío para un evento institucional organizado por todo el chapter.
+              - label: Estado
+                name: status
+                widget: select
+                required: true
+                default: upcoming
+                hint: Un evento próximo pasa a finalizado automáticamente cuando termina su fecha.
+                options:
+                  - label: Próximo
+                    value: upcoming
+                  - label: Pasado
+                    value: past
         format: json
+        sortable_fields:
+          - field: date
+            default_sort: desc
+          - title
+      - name: news
+        label: Noticias
+        label_singular: Noticia
+        icon: newspaper
+        folder: content/news
+        create: true
+        extension: json
+        identifier_field: title
+        slug: '{{fields.publishedAt}}-{{slug}}'
+        summary: '{{title}}'
+        field_groups:
+          - name: texto
+            label: Texto
+            fields:
+              - label: Título
+                name: title
+                widget: string
+                required: true
+              - label: Resumen
+                name: excerpt
+                widget: text
+                required: true
+              - label: Párrafos
+                name: body
+                widget: list
+                required: true
+                min: 1
+                field:
+                  label: Párrafo
+                  name: paragraph
+                  widget: text
+                  required: true
+                label_singular: Párrafo
+          - name: datos
+            label: Fecha y autor
+            fields:
+              - label: Fecha
+                name: publishedAt
+                widget: datetime
+                required: true
+                type: date
+              - label: Autor
+                name: author
+                widget: string
+                required: true
+              - label: Categoría
+                name: category
+                widget: string
+                required: true
+          - name: foto
+            label: Imagen
+            fields:
+              - label: Imagen principal de la noticia
+                name: imageSrc
+                widget: image
+                choose_url: false
+                required: false
+              - label: ¿Qué se ve en la imagen?
+                name: imageAlt
+                widget: string
+                required: true
+                hint: 'Lo leen en voz alta los lectores de pantalla. Ejemplo: *Estudiantes en un taller de robótica*.'
+                condition:
+                  field: imageSrc
+                  empty: false
+        format: json
+        sortable_fields:
+          - field: publishedAt
+            default_sort: desc
+          - title
+  - name: nosotros
+    label: Nosotros
+    collections:
+      - name: pillars
+        label: Pilares
+        label_singular: Pilar
+        icon: flag
+        folder: content/pillars
+        create: true
+        extension: json
+        identifier_field: name
+        slug: '{{slug}}'
+        summary: '{{name}}'
+        fields:
+          - label: Nombre
+            name: name
+            widget: string
+            required: true
+          - label: Resumen
+            name: summary
+            widget: text
+            required: true
+          - label: Icono
+            name: icon
+            widget: select
+            required: true
+            options:
+              - label: Portafolio
+                value: briefcase
+              - label: Red
+                value: network
+              - label: Academia
+                value: academy
+              - label: Mujeres
+                value: women
+              - label: Comunidad
+                value: community
+              - label: Difusión
+                value: megaphone
+          - label: Orden
+            name: order
+            widget: number
+            value_type: int
+            min: 1
+            required: true
+            hint: Los números menores aparecen primero.
+          - label: Pilar activo
+            name: active
+            widget: boolean
+            default: true
+        format: json
+        delete: false
+        sortable_fields:
+          - field: order
+            default_sort: asc
+          - name
+      - name: members
+        label: Equipo
+        label_singular: Integrante
+        icon: groups
+        folder: content/members
+        create: true
+        extension: json
+        identifier_field: name
+        slug: '{{slug}}'
+        summary: '{{name}} · {{positionType.@label}} · {{term}}'
+        fields:
+          - label: Nombre
+            name: name
+            widget: string
+            required: true
+          - label: Tipo de cargo
+            name: positionType
+            widget: select
+            required: true
+            options:
+              - label: Presidencia
+                value: president
+              - label: Vicepresidencia
+                value: vice-president
+              - label: Chief of Staff
+                value: chief-of-staff
+              - label: Dirección de pilar
+                value: director
+              - label: Integrante
+                value: member
+          - label: Pilar
+            name: pillarSlug
+            widget: relation
+            collection: pillars
+            search_fields:
+              - name
+            display_fields:
+              - name
+            value_field: '{{slug}}'
+            required: true
+            condition:
+              field: positionType
+              in:
+                - director
+                - member
+          - label: Cargo visible
+            name: roleLabel
+            widget: string
+            required: false
+            hint: Opcional. Reemplaza el nombre del cargo en la web.
+          - label: Año o periodo de gestión
+            name: term
+            widget: string
+            required: true
+            hint: Escribe solo el año o rango; por ejemplo 2026 o 2026-2027.
+          - label: Integrante activo
+            name: active
+            widget: boolean
+            default: true
+            hint: Mantén una sola persona activa en Presidencia, Vicepresidencia y Chief of Staff.
+          - label: Orden
+            name: order
+            widget: number
+            value_type: int
+            min: 1
+            required: true
+            hint: Los números menores aparecen primero.
+          - label: Biografía
+            name: bio
+            widget: text
+            required: false
+          - label: Fotografía del integrante
+            name: imageSrc
+            widget: image
+            choose_url: false
+            required: false
+          - label: LinkedIn
+            name: linkedinUrl
+            widget: string
+            required: false
+        format: json
+        sortable_fields:
+          - field: order
+            default_sort: asc
+          - name
+  - name: alianzas
+    label: Alianzas
+    singletons:
+      - name: partners
+        label: Aliados
+        file: src/content/partners.json
         fields:
           - label: Organizaciones aliadas
             name: items
@@ -183,191 +491,173 @@ collections:
             required: false
             summary: '{{fields.name}}'
             fields:
-              - { label: Nombre, name: name, widget: string }
-              - { label: Sitio web, name: url, widget: string, required: false }
-
-  - name: pillars
-    label: 🧭 Nosotros — Pilares
-    label_singular: Pilar
-    folder: content/pillars
-    create: true
-    extension: json
-    format: json
-    identifier_field: name
-    slug: '{{slug}}'
-    summary: '{{order}} — {{name}}'
-    fields:
-      - { label: Nombre, name: name, widget: string, required: true }
-      - { label: Resumen, name: summary, widget: text, required: true }
-      - label: Icono
-        name: icon
-        widget: select
-        required: true
-        options:
-          - { label: Portafolio, value: briefcase }
-          - { label: Red, value: network }
-          - { label: Academia, value: academy }
-          - { label: Mujeres, value: women }
-          - { label: Comunidad, value: community }
-          - { label: Difusión, value: megaphone }
-      - { label: Orden, name: order, widget: number, value_type: int, min: 1, required: true }
-      - { label: Pilar activo, name: active, widget: boolean, default: true }
-
-  - name: members
-    label: 👥 Nosotros — Equipo
-    label_singular: Integrante
-    folder: content/members
-    create: true
-    extension: json
-    format: json
-    identifier_field: name
-    slug: '{{slug}}'
-    summary: '{{order}} — {{name}} · {{positionType}} · {{term}}'
-    fields:
-      - { label: Nombre, name: name, widget: string, required: true }
-      - label: Tipo de cargo
-        name: positionType
-        widget: select
-        required: true
-        hint: Dirección de pilar e Integrante requieren seleccionar un Pilar. Los tres cargos ejecutivos se dejan sin Pilar.
-        options:
-          - { label: Presidencia, value: president }
-          - { label: Vicepresidencia, value: vice-president }
-          - { label: Chief of Staff, value: chief-of-staff }
-          - { label: Dirección de pilar, value: director }
-          - { label: Integrante, value: member }
-      - label: Pilar
-        name: pillarSlug
-        widget: relation
-        collection: pillars
-        search_fields: [name]
-        display_fields: [name]
-        value_field: '{{slug}}'
-        required: false
-        hint: Déjalo vacío para Presidencia, Vicepresidencia o Chief of Staff.
-      - { label: Cargo visible, name: roleLabel, widget: string, required: false }
-      - {
-          label: Año o periodo de gestión,
-          name: term,
-          widget: string,
-          required: true,
-          hint: Escribe solo el año o rango; por ejemplo 2026 o 2026-2027.,
-        }
-      - label: Integrante activo
-        name: active
-        widget: boolean
-        default: true
-        hint: >-
-          Mantén una sola persona activa en Presidencia, Vicepresidencia y Chief of Staff.
-      - { label: Orden, name: order, widget: number, value_type: int, min: 1, required: true }
-      - { label: Biografía, name: bio, widget: text, required: false }
-      - { label: Fotografía del integrante, name: imageSrc, widget: image, required: false }
-      - { label: LinkedIn, name: linkedinUrl, widget: string, required: false }
-
-  - name: events
-    label: 📅 Eventos
-    label_singular: Evento
-    folder: content/events
-    create: true
-    extension: json
-    format: json
-    identifier_field: title
-    slug: '{{fields.date}}-{{slug}}'
-    summary: '{{date}} — {{title}}'
-    fields:
-      - { label: Título, name: title, widget: string, required: true }
-      - {
-          label: Fecha,
-          name: date,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: false,
-          format: YYYY-MM-DD,
-          required: true,
-        }
-      - label: Hora de inicio
-        name: startTime
-        widget: string
-        required: false
-        pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Usa el formato 24 horas, por ejemplo 18:00.']
-        hint: Hora de Lima en formato 24 horas, por ejemplo 18:00.
-      - label: Hora de fin
-        name: endTime
-        widget: string
-        required: false
-        pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Usa el formato 24 horas, por ejemplo 20:00.']
-        hint: Opcional. Debe ser posterior a la hora de inicio.
-      - label: Modalidad
-        name: mode
-        widget: select
-        required: true
-        options: [Presencial, Virtual, Híbrido]
-      - { label: Ubicación, name: location, widget: string, required: true }
-      - { label: Resumen, name: excerpt, widget: text, required: true }
-      - label: Pilares responsables
-        name: pillarSlugs
-        widget: relation
-        collection: pillars
-        search_fields: [name]
-        display_fields: [name]
-        value_field: '{{slug}}'
-        multiple: true
-        required: false
-        hint: Puede quedar vacío para un evento institucional organizado por todo el chapter.
-      - { label: Imagen principal del evento, name: imageSrc, widget: image, required: false }
-      - {
-          label: Descripción accesible de la imagen,
-          name: imageAlt,
-          widget: string,
-          required: false,
-          hint: Describe brevemente lo que aporta la imagen.,
-        }
-      - { label: Formulario de inscripción, name: registrationUrl, widget: string, required: false }
-      - label: Estado
-        name: status
-        widget: select
-        required: true
-        default: upcoming
-        hint: Un evento próximo pasa a finalizado automáticamente cuando termina su fecha.
-        options:
-          - { label: Próximo, value: upcoming }
-          - { label: Pasado, value: past }
-
-  - name: news
-    label: 🗞️ Noticias
-    label_singular: Noticia
-    folder: content/news
-    create: true
-    extension: json
-    format: json
-    identifier_field: title
-    slug: '{{fields.publishedAt}}-{{slug}}'
-    summary: '{{publishedAt}} — {{title}}'
-    fields:
-      - { label: Título, name: title, widget: string, required: true }
-      - { label: Resumen, name: excerpt, widget: text, required: true }
-      - {
-          label: Fecha,
-          name: publishedAt,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: false,
-          format: YYYY-MM-DD,
-          required: true,
-        }
-      - { label: Autor, name: author, widget: string, required: true }
-      - { label: Categoría, name: category, widget: string, required: true }
-      - { label: Imagen principal de la noticia, name: imageSrc, widget: image, required: false }
-      - {
-          label: Descripción accesible de la imagen,
-          name: imageAlt,
-          widget: string,
-          required: false,
-          hint: Describe brevemente lo que aporta la imagen.,
-        }
-      - label: Párrafos
-        name: body
-        widget: list
-        required: true
-        min: 1
-        field: { label: Párrafo, name: paragraph, widget: text, required: true }
+              - label: Nombre
+                name: name
+                widget: string
+              - label: Sitio web
+                name: url
+                widget: string
+                required: false
+            label_singular: Organización
+        icon: handshake
+      - name: contact
+        label: Formulario de contacto
+        file: src/content/contact.json
+        fields:
+          - label: Título
+            name: title
+            widget: string
+            required: true
+          - label: Introducción
+            name: introduction
+            widget: text
+            required: true
+          - label: Asuntos disponibles
+            name: subjects
+            widget: list
+            required: true
+            min: 1
+            field:
+              label: Asunto
+              name: subject
+              widget: string
+              required: true
+            label_singular: Asunto
+        icon: mail
+  - name: todo
+    label: Todo el sitio
+    singletons:
+      - name: popups
+        label: Avisos emergentes
+        file: src/content/popups.json
+        fields:
+          - label: Avisos
+            name: items
+            widget: list
+            required: false
+            summary: '{{fields.title}} — {{fields.path}}'
+            fields:
+              - label: Identificador único
+                name: id
+                widget: string
+                hint: 'Usa minúsculas, números y guiones. Ejemplo: `convocatoria-2026`.'
+                pattern:
+                  - ^[a-z0-9]+(?:-[a-z0-9]+)*$
+                  - Usa solo minúsculas sin tildes, números y guiones.
+              - label: Mostrar aviso
+                name: enabled
+                widget: boolean
+                default: false
+              - label: Página donde aparece
+                name: path
+                widget: select
+                default: /
+                options:
+                  - label: Todas las páginas
+                    value: '*'
+                  - label: Inicio
+                    value: /
+                  - label: Eventos y detalles
+                    value: /eventos
+                  - label: Noticias y detalles
+                    value: /noticias
+                  - label: Nosotros
+                    value: /nosotros
+                  - label: Alianzas
+                    value: /alianzas
+              - label: Título
+                name: title
+                widget: string
+                required: true
+              - label: Mensaje
+                name: message
+                widget: text
+                required: true
+              - label: Imagen del aviso
+                name: imageSrc
+                widget: image
+                choose_url: false
+                required: false
+              - label: ¿Qué se ve en la imagen?
+                name: imageAlt
+                widget: string
+                required: true
+                hint: 'Lo leen en voz alta los lectores de pantalla. Ejemplo: *Estudiantes en un taller de robótica*.'
+                condition:
+                  field: imageSrc
+                  empty: false
+              - label: Texto del botón
+                name: actionLabel
+                widget: string
+                required: false
+              - label: Enlace del botón
+                name: actionUrl
+                widget: string
+                required: false
+                condition:
+                  field: actionLabel
+                  empty: false
+              - label: Segundos antes de mostrar
+                name: delaySeconds
+                widget: number
+                value_type: int
+                min: 0
+                max: 30
+                default: 0
+            label_singular: Aviso
+        icon: campaign
+      - name: site
+        label: Datos generales y redes
+        file: src/content/site.json
+        fields:
+          - label: Nombre
+            name: name
+            widget: string
+          - label: Descripción SEO
+            name: description
+            widget: text
+            hint: Texto que muestran Google y las redes al compartir la web.
+          - label: Convocatoria
+            name: application
+            widget: object
+            fields:
+              - label: Convocatoria abierta
+                name: open
+                widget: boolean
+                default: false
+              - label: Formulario de Google
+                name: formUrl
+                widget: string
+                required: false
+                condition:
+                  field: open
+                  eq: true
+              - label: Fecha de cierre
+                name: deadline
+                widget: datetime
+                required: false
+                condition:
+                  field: open
+                  eq: true
+                hint: Hora de Lima.
+          - label: Enlace de LEAD Americas
+            name: leadPeruUrl
+            widget: string
+            required: true
+          - label: Redes sociales
+            name: socials
+            widget: object
+            fields:
+              - label: Instagram
+                name: instagram
+                widget: string
+                required: false
+              - label: LinkedIn
+                name: linkedin
+                widget: string
+                required: false
+              - label: TikTok
+                name: tiktok
+                widget: string
+                required: false
+        icon: settings

@@ -2,18 +2,18 @@
 
 Este archivo se actualiza al cerrar cada PR.
 
-| Fase           | Estado inicial                                                                                         | Gate principal                  |
-| -------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| 0. Fundaciones | 2026-08-15: `npm run verify` y CI del PR #1 verdes; repositorio sincronizado con GitHub                | `npm run verify`                |
-| 1. Navegación  | 2026-08-15: seis rutas y encabezados principales verificados en desktop y móvil                        | E2E desktop + móvil             |
-| 2. Eventos     | 2026-08-30: estado vacío oficial y colección CMS listos; falta recibir el primer evento                | unit + E2E; CTA real pendiente  |
-| 3. Countdown   | 2026-08-30: comunica convocatoria cerrada; apertura y fechas quedan administrables                     | Vitest + E2E; fecha pendiente   |
-| 4. Perfil      | 2026-08-15: scoring, empate, aviso provisional, resultado y CTA cubiertos en desktop/móvil             | Vitest + E2E                    |
-| 5. Noticias    | 2026-08-30: estado vacío oficial y colección CMS listos; falta la primera publicación                  | unit + E2E; contenido pendiente |
-| 6. CMS         | 2026-08-30: Decap, contenido JSON y Netlify configurados; falta activar el acceso con GitHub (ADR-038) | unit + E2E; alta externa        |
-| 7. UX/UI final | 2026-08-17: salto por teclado y página actual accesible en desktop/móvil; validación UX pendiente      | E2E; investigación pendiente    |
-| 8. Lanzamiento | 2026-08-30: SEO, accesibilidad, enlaces y Netlify preparados; falta despliegue público                 | unit + E2E; checklist pendiente |
-| 9. Handover    | 2026-08-30: guía de Netlify/CMS creada; falta registrar propietarios y realizar transferencia          | documentación + accesos         |
+| Fase           | Estado inicial                                                                                           | Gate principal                  |
+| -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| 0. Fundaciones | 2026-08-15: `npm run verify` y CI del PR #1 verdes; repositorio sincronizado con GitHub                  | `npm run verify`                |
+| 1. Navegación  | 2026-08-15: seis rutas y encabezados principales verificados en desktop y móvil                          | E2E desktop + móvil             |
+| 2. Eventos     | 2026-08-30: estado vacío oficial y colección CMS listos; falta recibir el primer evento                  | unit + E2E; CTA real pendiente  |
+| 3. Countdown   | 2026-08-30: comunica convocatoria cerrada; apertura y fechas quedan administrables                       | Vitest + E2E; fecha pendiente   |
+| 4. Perfil      | 2026-08-15: scoring, empate, aviso provisional, resultado y CTA cubiertos en desktop/móvil               | Vitest + E2E                    |
+| 5. Noticias    | 2026-08-30: estado vacío oficial y colección CMS listos; falta la primera publicación                    | unit + E2E; contenido pendiente |
+| 6. CMS         | 2026-12-27: Sveltia, contenido JSON y Netlify configurados; falta validar una publicación real (ADR-039) | unit + E2E; alta externa        |
+| 7. UX/UI final | 2026-08-17: salto por teclado y página actual accesible en desktop/móvil; validación UX pendiente        | E2E; investigación pendiente    |
+| 8. Lanzamiento | 2026-08-30: SEO, accesibilidad, enlaces y Netlify preparados; falta despliegue público                   | unit + E2E; checklist pendiente |
+| 9. Handover    | 2026-08-30: guía de Netlify/CMS creada; falta registrar propietarios y realizar transferencia            | documentación + accesos         |
 
 ## Regla de actualización
 

@@ -1,0 +1,104 @@
+/* Aproxima los estilos de la web. Si cambia el diseño, actualizar también aquí. */
+@import url('/admin/fuente.css');
+
+:root {
+  color-scheme: dark;
+  --carbon: #1b191c;
+  --mist: #c2bac3;
+  --rose: #ee3f78;
+  --rose-soft: #ff94b5;
+}
+body {
+  margin: 0;
+  padding: 40px 32px;
+  background: var(--carbon);
+  color: #ffffff;
+  font:
+    1.0625rem/1.55 'Archivo Variable',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2 {
+  margin: 0;
+  font-stretch: 116%;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+.dek {
+  max-width: 56ch;
+  margin: 24px 0 0;
+  font-size: 1.2rem;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin: 18px 0 0;
+  color: var(--mist);
+}
+.meta span:first-child {
+  color: var(--rose-soft);
+  font-weight: 650;
+}
+img {
+  display: block;
+  width: 100%;
+  margin-top: 36px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.body {
+  max-width: 66ch;
+  margin-top: 36px;
+  font-size: 1.12rem;
+  line-height: 1.65;
+}
+.body p {
+  margin: 0 0 1.3em;
+}
+.vacio {
+  color: var(--mist);
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0 0;
+}
+.acciones span {
+  padding: 12px 22px;
+  border: 1px solid var(--mist);
+  border-radius: 99px;
+  font-weight: 650;
+}
+.acciones span:first-child {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: var(--carbon);
+}
+
+.ayuda h1 {
+  font-size: 2.2rem;
+}
+.ayuda h2 {
+  margin: 32px 0 6px;
+  font-size: 1.25rem;
+}
+.ayuda p,
+.ayuda li {
+  max-width: 62ch;
+}
+.ayuda p {
+  margin: 0;
+}
+.ayuda ol {
+  margin: 0;
+  padding-left: 1.3em;
+}

@@ -41,12 +41,13 @@ for (const key of ['PUBLIC_APPLICATION_FORM_URL', 'PUBLIC_APPLICATION_DEADLINE']
   }
 }
 
+const { formUrl = '' } = JSON.parse(readFileSync(resolve('content/general/contact.json'), 'utf8'));
 if (
   process.env.WORKERS_CI &&
-  !/^https:\/\/formspree\.io\/f\/\w+$/.test(process.env.PUBLIC_CONTACT_FORM_URL ?? '')
+  !/^https:\/\/(forms\.gle|docs\.google\.com\/forms)\/\S+$/.test(formUrl.trim())
 ) {
   console.error(
-    '❌ Falta PUBLIC_CONTACT_FORM_URL en Cloudflare. Sin ella, los mensajes de contacto se perderían.',
+    '❌ Falta el formulario de Google en content/general/contact.json. En Cloudflare, sin él los mensajes de contacto se perderían.',
   );
   process.exit(1);
 }

@@ -7,17 +7,29 @@ El código de esta rama funciona en los dos servicios. Netlify sigue publicando 
 | Publicar la web        | Cloudflare Workers, desde el mismo repositorio (`wrangler.json`) |
 | Cabeceras de seguridad | `public/_headers`, que ambos leen                                |
 | Acceso al panel        | `worker/index.ts`, en la misma web                               |
-| Formulario de contacto | Formspree                                                        |
+| Formulario de contacto | Un formulario de Google, enlazado desde la web                   |
 
 Usa cuentas de LEAD, no personales. Las claves se pegan solo donde indica cada paso: nunca en el repositorio, un chat o un correo.
 
-## 1. Formulario en Formspree
+## 1. Formulario de Google
 
-1. Crea una cuenta en [formspree.io](https://formspree.io) con el correo de LEAD.
-2. Crea un formulario llamado `Contacto LEAD UNMSM` y copia su dirección: `https://formspree.io/f/…`.
-3. En la configuración del formulario, desactiva **reCAPTCHA**. La web envía el mensaje sin salir de la página y ya incluye un campo trampa contra spam.
+1. Con la cuenta de Google de LEAD, crea un formulario en [forms.google.com](https://forms.google.com) llamado `Contacto LEAD UNMSM`.
+2. Agrega estas preguntas, todas obligatorias:
 
-El plan gratuito admite 50 mensajes al mes y guarda cada uno 30 días en su panel. Los mensajes también llegan por correo.
+   | Pregunta           | Tipo                                                                                     |
+   | ------------------ | ---------------------------------------------------------------------------------------- |
+   | Nombre completo    | Respuesta corta                                                                          |
+   | Correo electrónico | Respuesta corta, con validación de correo                                                |
+   | Asunto             | Desplegable: Alianzas y patrocinio, Eventos y actividades, Prensa y comunicaciones, Otro |
+   | Mensaje            | Párrafo                                                                                  |
+
+3. En **Configuración → Respuestas**, deja desactivado **Limitar a 1 respuesta**. Si se activa, obliga a iniciar sesión en Google.
+4. Pulsa **Publicar** y, en **Gestionar**, permite que responda cualquier persona con el enlace.
+5. En **Respuestas → Más**, activa **Recibir notificaciones por correo electrónico de respuestas nuevas**.
+6. Copia el enlace para quien responde. Empieza con `https://forms.gle/` o termina en `/viewform`. El que termina en `/edit` no sirve.
+7. Guárdalo en `formUrl`, dentro de `content/general/contact.json` de esta rama. Más adelante se cambia desde el panel, en **Alianzas → Formulario de contacto**.
+
+Ábrelo en una ventana de incógnito para confirmar que no pide iniciar sesión.
 
 ## 2. Proyecto en Cloudflare
 
@@ -34,10 +46,9 @@ El plan gratuito admite 50 mensajes al mes y guarda cada uno 30 días en su pane
 
 4. En **Build variables and secrets** agrega:
 
-   | Variable                  | Valor                     |
-   | ------------------------- | ------------------------- |
-   | `PUBLIC_CONTACT_FORM_URL` | La dirección de Formspree |
-   | `PUBLIC_PROTOTYPE`        | `true`                    |
+   | Variable           | Valor  |
+   | ------------------ | ------ |
+   | `PUBLIC_PROTOTYPE` | `true` |
 
 5. Pulsa **Save and Deploy**. Si no pudiste elegir la rama, el primer intento usará `main` y fallará: cámbiala en **Settings → Build → Branch control** y vuelve a desplegar.
 6. Desactiva **Enable Preview Builds** en el mismo lugar. Así los borradores del panel no gastan minutos.
@@ -72,7 +83,7 @@ Los editores siguen siendo colaboradores del repositorio. La diferencia es que e
 
 - [ ] La portada, Eventos, Noticias, Nosotros y Alianzas se ven bien en el móvil y en la computadora.
 - [ ] Una dirección inventada muestra "Esta ruta no existe".
-- [ ] El formulario muestra "Mensaje recibido" y el correo llega.
+- [ ] **Escríbenos** abre el formulario sin pedir una cuenta, y la respuesta llega.
 - [ ] En `/admin/` se puede entrar con GitHub.
 - [ ] Se puede guardar un borrador y eliminarlo.
 
@@ -93,7 +104,7 @@ Se entra al panel desde la dirección principal. Si cambia, por ejemplo al conec
 
 | Mensaje                         | Causa                                                           |
 | ------------------------------- | --------------------------------------------------------------- |
-| Falta PUBLIC_CONTACT_FORM_URL   | No se agregó como variable de build                             |
+| Falta el formulario de Google   | `formUrl` está vacío o no es un enlace de Google Forms          |
 | Faltan las claves de GitHub     | Los dos secretos del paso 3 no están guardados                  |
 | `redirect_uri` no coincide      | La Callback URL no es idéntica a la dirección usada             |
 | El inicio de sesión venció      | Pasaron más de 10 minutos o el navegador bloquea las cookies    |
@@ -105,4 +116,4 @@ Para volver atrás basta con seguir usando la dirección de Netlify.
 
 3000 minutos de build al mes y archivos de hasta 25 MB. Ver los archivos de la web no tiene costo; el acceso al panel y las direcciones inexistentes cuentan dentro de 100 000 solicitudes diarias.
 
-Referencias: [publicar desde GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/), [archivos estáticos](https://developers.cloudflare.com/workers/static-assets/), [límites](https://developers.cloudflare.com/workers/platform/limits/), [registrar una GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) y [Formspree](https://help.formspree.io/).
+Referencias: [publicar desde GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/), [archivos estáticos](https://developers.cloudflare.com/workers/static-assets/), [límites](https://developers.cloudflare.com/workers/platform/limits/), [registrar una GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) y [Google Forms](https://support.google.com/docs/answer/2839588?hl=es).

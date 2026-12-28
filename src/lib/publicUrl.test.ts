@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeFormspreeUrl, normalizeGoogleFormsUrl, normalizePublicUrl } from './publicUrl';
+import { normalizeGoogleFormsUrl, normalizePublicUrl } from './publicUrl';
 
 describe('normalizePublicUrl', () => {
   it('acepta enlaces HTTPS absolutos y elimina espacios externos', () => {
@@ -32,16 +32,5 @@ describe('normalizeGoogleFormsUrl', () => {
 
   it('rechaza enlaces HTTPS que no pertenecen a Google Forms', () => {
     expect(normalizeGoogleFormsUrl('https://example.com/formulario')).toBe('');
-  });
-});
-
-describe('normalizeFormspreeUrl', () => {
-  it('solo acepta formularios de Formspree', () => {
-    expect(normalizeFormspreeUrl('https://formspree.io/f/abcdwxyz')).toBe(
-      'https://formspree.io/f/abcdwxyz',
-    );
-    for (const value of [undefined, '', 'https://formspree.io/', 'https://otra.example/f/abc']) {
-      expect(normalizeFormspreeUrl(value)).toBe('');
-    }
   });
 });

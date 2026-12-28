@@ -19,7 +19,7 @@ describe('seguridad y entorno de despliegue', () => {
     expect(headers).toMatch(/^\/\*$/m);
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain("frame-ancestors 'self'");
-    expect(headers).toContain("form-action 'self' https://formspree.io");
+    expect(headers).toContain("form-action 'self'");
     expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
     expect(headers).toMatch(/^\/admin\/\*$/m);
     expect(headers).toContain('Cache-Control: no-store');

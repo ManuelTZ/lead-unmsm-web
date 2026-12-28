@@ -3,8 +3,6 @@ import { defineConfig } from 'astro/config';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
-process.env.PUBLIC_CONTACT_FORM_URL = 'https://formspree.io/f/ejemplo';
-
 // Compila el sitio con contenido de ejemplo para probar estados que el contenido real aún no tiene.
 export default defineConfig({
   output: 'static',
@@ -12,10 +10,10 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: [
-        // Estos archivos usan el contenido real; lo demás, los ejemplos.
+        // La portada usa el contenido real; lo demás, los ejemplos.
         {
-          find: /^@content\/general\/(contact|home)\.json$/,
-          replacement: `${path('./content/general')}/$1.json`,
+          find: /^@content\/general\/home\.json$/,
+          replacement: path('./content/general/home.json'),
         },
         { find: '@content', replacement: path('./tests/fixtures/content') },
       ],

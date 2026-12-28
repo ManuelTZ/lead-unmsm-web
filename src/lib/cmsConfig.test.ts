@@ -173,7 +173,15 @@ describe('contenido editable', () => {
       'backgroundVideo',
       'animationEnabled',
     ]);
-    expect(names(entry('contact'))).toEqual(['title', 'introduction', 'subjects']);
+    expect(names(entry('contact'))).toEqual(['title', 'introduction', 'formUrl', 'subjects']);
+    const formUrl = new RegExp(field('contact.formUrl').pattern[0]);
+    expect(formUrl.test('')).toBe(true);
+    expect(formUrl.test('https://forms.gle/abc123')).toBe(true);
+    expect(formUrl.test('https://docs.google.com/forms/d/e/1FAIp-x_Y/viewform?usp=header')).toBe(
+      true,
+    );
+    // El enlace para editar no funciona para el público.
+    expect(formUrl.test('https://docs.google.com/forms/d/1FAIp-x_Y/edit')).toBe(false);
     expect(names(field('popups.items'))).toEqual([
       'id',
       'enabled',

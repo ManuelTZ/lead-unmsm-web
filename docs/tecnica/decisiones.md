@@ -282,7 +282,7 @@ Netlify limita las publicaciones mensuales y resuelve también el acceso y el fo
 
 - **Acceso:** `worker/index.ts` sigue el protocolo del autenticador de Sveltia, reducido a esta web: solo entrega el acceso a su propio origen, usa estado y PKCE, y renueva los accesos vencidos. Se escribió aquí, en lugar de desplegar el autenticador aparte, para no mantener un segundo proyecto. Es código sensible y cualquier cambio exige sus pruebas.
 - **Permisos:** una GitHub App instalada solo en este repositorio reemplaza a la OAuth App, que alcanzaba todos los repositorios públicos de cada editor.
-- **Formulario:** Formspree, porque Cloudflare no incluye uno y enviar correo desde allí requiere un dominio propio. El build de Cloudflare se detiene si falta su dirección, para no perder mensajes.
+- **Formulario:** un botón abre un formulario de Google. Es gratis, el equipo ya lo usa para inscripciones y se cambia desde el panel; a cambio, la persona sale de la web y ve el diseño de Google. Sin enlace se mantiene el formulario propio, que solo funciona en Netlify, y el build de Cloudflare se detiene para no perder mensajes.
 - **Convivencia:** el mismo código funciona en ambos servicios. `public/_headers` reemplaza las cabeceras de `netlify.toml`.
 
 `wrangler` se ejecuta con versión fija desde `npm run deploy:cloudflare` y no se añade como dependencia: solo lo usa Cloudflare al publicar.

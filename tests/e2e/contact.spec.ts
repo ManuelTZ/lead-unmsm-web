@@ -1,8 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+
+const { formUrl } = JSON.parse(readFileSync('content/general/contact.json', 'utf8')) as {
+  formUrl?: string;
+};
 
 test('inicio y alianzas muestran el formulario de contacto listo para Netlify', async ({
   page,
 }) => {
+  test.skip(Boolean(formUrl), 'El contacto usa un formulario de Google.');
+
   for (const path of ['/', '/alianzas']) {
     await page.goto(path);
 
